@@ -1,6 +1,6 @@
 # Toolchain versions for local work and CI. `mise install` fetches all of them.
 [tools]
-rust = "1.100"
+rust = { version = "1.100", components = "rustfmt,clippy" }
 python = "3.14"
 uv = "0.14"
 node = "26"
