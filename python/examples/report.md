@@ -2,6 +2,17 @@
 
 Every model, judge and grader in this report is a scripted function, and the run is offline.
 
+## What is scripted
+
+| Scripted failure                                | What it stands for             | What the harness does  |
+| :---------------------------------------------- | :----------------------------- | :--------------------- |
+| Two options with the same value, or a wrong key | The model miscalculates        | Repeat fails           |
+| A quotation with one word changed               | The model misquotes its source | Repeat fails           |
+| Reply stopped at the output limit               | The answer arrives cut short   | Repeat fails           |
+| Timeout                                         | The provider hangs once        | Tried again            |
+| Two refusals in a row                           | The provider throttles         | Repeat is inconclusive |
+| Judge that favours slot A                       | A judge model's position bias  | Pair becomes a tie     |
+
 ## Verdict
 
 **not_a_gate**. This run has not shown that a release is safe, for these reasons:
