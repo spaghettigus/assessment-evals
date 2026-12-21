@@ -116,12 +116,15 @@ modules because they are small and pure, and I would not structure an applicatio
 
 The vectors alone were not enough. All four implementations passed all 157 of the first set, and a review that
 then ran the same probe inputs through each found more than a dozen kinds of input on which they still disagreed,
-among them a factored answer that one language verified, one rejected and one skipped. Each disagreement was
-settled in the spec and became a vector, and a second, wider run found a handful more, nearly all at limit values
-nobody would choose. There are now 223 vectors. On the 692 probe inputs of those two runs the implementations now
-differ on ten, all of them letters added in Unicode 17 that two of the four language runtimes do not yet class as
-letters, which the grounding spec names as a known difference. That shows agreement on those inputs, and it does
-not show agreement everywhere.
+among them a factored answer that one language verified, one rejected and one skipped. Each was settled in the
+spec and became a vector.
+
+That review is now a test. [`just differential`](differential/README.md) generates 10,000 inputs from a seed, runs
+them through every language and fails on any disagreement. While I was building it, it found one more, which 223 vectors
+and two reviews had missed: for an equation with a fault on each side, Rust and Python gave a different reason from
+TypeScript, and the spec said TypeScript was right. The one difference it permits is in letters added after Unicode
+15, which the language runtimes do not all class as letters yet and which the grounding spec names. Agreement shows
+that the implementations read the spec the same way on those inputs. It does not show that they read it correctly.
 
 Text offsets are Unicode code points. Dart and JavaScript index strings by UTF-16 code unit, Rust by byte and
 Python by code point, so a span computed in one language is wrong in another unless the unit is fixed. The vectors
