@@ -483,11 +483,9 @@ def _kappa(value: float | None) -> str:
 def failures_section() -> str:
     """What each scripted failure stands for, so that the counts below can be read."""
     rows = [
-        [
-            "Two options with the same value, or a wrong key",
-            "The model miscalculates",
-            "Repeat fails",
-        ],
+        ["Wrong option marked correct", "The model miscalculates", "Repeat fails"],
+        ["Wrong option listed twice", "Careless question writing", "Counted as a rate"],
+        ["Long-winded question", "Careless question writing", "Counted as a rate"],
         ["A quotation with one word changed", "The model misquotes its source", "Repeat fails"],
         ["Reply stopped at the output limit", "The answer arrives cut short", "Repeat fails"],
         ["Timeout", "The provider hangs once", "Tried again"],
