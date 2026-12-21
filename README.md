@@ -1,8 +1,26 @@
 # assessment-evals
 
+[![ci](https://github.com/spaghettigus/assessment-evals/actions/workflows/ci.yml/badge.svg)](https://github.com/spaghettigus/assessment-evals/actions/workflows/ci.yml)
+
 Clean-room illustration simplified from a production system I built solo.
 
 Dillon Augustus Simmons, Ed.D.
+
+Where to start:
+
+1. [How the production system works and is tested](docs/architecture-and-evals.md), with no code.
+2. [A sample evaluation report](python/examples/report.md), written by the harness here.
+3. [The specs](spec/README.md) and their [test vectors](spec/test-vectors), which every language must pass.
+
+```mermaid
+flowchart LR
+    M[Model output] --> K[math_verify: is the key right?]
+    M --> G[grounding: is the quotation real?]
+    K & G --> H[harness: repeated runs, failures by class]
+    J[Judge model] -->|a rate, never a failure| H
+    H --> S[stats: did the change help?]
+    S --> R[Report: fit to release or not]
+```
 
 This repository holds three deterministic checks for assessment content written by a language model, and a small
 evaluation harness that uses them. Each check is specified once in [`spec/`](spec/README.md) and implemented in
