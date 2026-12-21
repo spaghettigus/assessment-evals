@@ -120,11 +120,13 @@ among them a factored answer that one language verified, one rejected and one sk
 spec and became a vector.
 
 That review is now a test. [`just differential`](differential/README.md) generates 10,000 inputs from a seed, runs
-them through every language and fails on any disagreement. While I was building it, it found one more, which 223 vectors
-and two reviews had missed: for an equation with a fault on each side, Rust and Python gave a different reason from
-TypeScript, and the spec said TypeScript was right. The one difference it permits is in letters added after Unicode
-15, which the language runtimes do not all class as letters yet and which the grounding spec names. Agreement shows
-that the implementations read the spec the same way on those inputs. It does not show that they read it correctly.
+them through every language and fails on any disagreement. While I was building it, it found one more, which 223
+vectors and two reviews had missed: for an equation with a fault on each side, Rust and Python gave a different
+reason from TypeScript, and the spec said TypeScript was right. A review then found a second of the same kind, this
+time in TypeScript, that the generator had not reached, so I extended the generator as well as fixing the code. The
+one difference it permits is in letters added after Unicode 15, which the language runtimes do not all class as
+letters yet and which the grounding spec names. Agreement shows that the implementations read the spec the same way
+on those inputs. It does not show that they read it correctly.
 
 Text offsets are Unicode code points. Dart and JavaScript index strings by UTF-16 code unit, Rust by byte and
 Python by code point, so a span computed in one language is wrong in another unless the unit is fixed. The vectors

@@ -743,6 +743,8 @@ def math_order(rng: random.Random) -> Item:
     if roll < 0.5:  # an equation whose sides fail differently
         inp = {"relation": "solution", "given": f"{first}={second}", "option": "x=1"}
     elif roll < 0.75:  # the option's values are read in order of appearance
+        # An empty value is refused while the option is split, before any value is read.
+        second = rng.choice([second, "±", " ± "])
         inp = {"relation": "solution", "given": "x^2=9", "option": f"x={first} or x={second}"}
     else:  # `given` is read in full before the option is looked at
         inp = {"relation": rng.choice(["value", "equivalent"]), "given": first, "option": second}

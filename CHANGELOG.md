@@ -7,7 +7,8 @@ Each release has a short note in [`docs/notes/`](docs/notes/) on what was learne
 - `just differential`: the same generated inputs through every language, failing on any disagreement. It runs in CI
   with a fixed seed, and weekly with a new one.
 - Fixed: for an equation with a fault on each side, `math_verify` in Rust and Python reported the left side's
-  evaluation fault before the right side's parsing fault. Two vectors added, 225 in all.
+  evaluation fault before the right side's parsing fault. In TypeScript, an option with an
+  empty `±` value had the same kind of fault. Three vectors added, 226 in all.
 - Corrected two statements in the case study, about stranded jobs and about checking references.
 - The sample report says which real failure each scripted one stands for.
 

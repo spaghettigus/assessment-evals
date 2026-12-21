@@ -128,10 +128,11 @@ jobs:
         run: just differential "$SEED" "$COUNT"
 
   # The one check a branch rule needs to require. A language job that the
-  # filter skipped counts as passed; a failed or cancelled one does not.
+  # filter skipped counts as passed; a failed or cancelled one does not. The
+  # filter itself must succeed, because its failure would skip every language.
   ci:
     if: always()
-    needs: [vectors, rust, python, typescript, dart, differential]
+    needs: [changes, vectors, rust, python, typescript, dart, differential]
     runs-on: ubuntu-latest
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')

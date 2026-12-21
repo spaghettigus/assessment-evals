@@ -46,10 +46,8 @@ one common value, `caller_error`.
 
 ## What is permitted
 
-Two differences, both counted in the output. A letter added after Unicode 15 may be a word character
-in one language and not in another, so `post15` cases (a fixed list) may differ. And when a string has
-two faults in the same reading step, the spec lets an implementation report either, so for the
-`noise`, `fuzz-noise` and `mutant` cases a difference in the reason, with the same status, is allowed.
+One difference, counted in the output. A letter added after Unicode 15 may be a word character in one
+language and not in another, so the `post15` cases (a fixed list) may differ in that one way.
 
 ## What agreement does not prove
 

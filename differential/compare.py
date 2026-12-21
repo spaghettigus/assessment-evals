@@ -8,12 +8,12 @@ which is a disagreement between two answers: a crash in any language (even if al
 a missing result for a case the language should cover, a difference on a case the spec does not
 permit, and a post-Unicode-15 letter anywhere but the cases built for it.
 
-Two differences are permitted, and each is counted and shown:
+One difference is permitted, and it is counted and shown. On a `post15` case, a language whose
+Unicode data predates the letter may class it differently, and only the two answers a
+classification can produce are allowed.
 
-- On a `post15` case, a language whose Unicode data predates the letter may class it differently.
-  Only the two outcomes a classification can produce are allowed.
-- On a `noise` or `mutant` case, which may carry two faults at once, the spec lets an
-  implementation report either fault when both are in the same reading step.
+The spec also lets an implementation report either of two faults in the same reading step. That is
+not permitted here, because the implementations do agree, and a new difference is worth reading.
 """
 
 from __future__ import annotations
@@ -40,18 +40,6 @@ IMPLEMENTS = {
 FLOAT_FIELDS = {"low", "high", "difference", "kappa"}
 TOLERANCE = 1e-9
 
-# The spec's reading order: when a string has two faults in the same step, either reason may be
-# reported (spec/math_verify.md, "Reading order"). Step 4 is parsing and step 5 is evaluation.
-SAME_STEP = [
-    {"unreadable", "ambiguous_division", "limit:depth", "limit:exponent"},
-    {
-        "division_by_variable",
-        "division_by_zero",
-        "limit:number_bits",
-        "limit:degree",
-        "limit:terms",
-    },
-]
 POST15_TEXT = {chr(cp) for cp in POST15}
 
 
@@ -83,22 +71,25 @@ def clusters(answers: dict[str, Json]) -> list[tuple[list[str], Json]]:
     return groups
 
 
-def permitted(family: str, groups: list[tuple[list[str], Json]]) -> str | None:
+def permitted(
+    case: dict[str, Json], family: str, groups: list[tuple[list[str], Json]]
+) -> str | None:
     """Why a disagreement is allowed, or None when it is not."""
-    answers = [answer for _, answer in groups]
-    if family == "post15":
-        # `a` + letter, quoted as `a`: the letter is a word character (no match) or it is not.
-        shapes = [
-            a.get("found") is False or (a.get("found") is True and a.get("start") in (0, 1))
-            for a in answers
-        ]
-        return "post-Unicode-15 letter" if all(shapes) else None
-    if (family.endswith("noise") or family == "mutant") and all(
-        a.get("status") == "skipped" for a in answers
-    ):
-        reasons = {a.get("reason") for a in answers}
-        if any(reasons <= step for step in SAME_STEP):
-            return "two faults in one reading step"
+    if family != "post15":
+        return None
+    # The quote `a` beside a new letter is refused if the letter is a word character, and found
+    # at exactly its own place if it is not. No third answer is allowed.
+    start = case["input"]["source"].index("a")
+    found = {
+        "found": True,
+        "start": start,
+        "end": start + 1,
+        "slice": "a",
+        "matched_folded": False,
+        "occurrences": 1,
+    }
+    if all(answer in ({"found": False}, found) for _, answer in groups):
+        return "post-Unicode-15 letter"
     return None
 
 
@@ -222,7 +213,7 @@ def main() -> int:
         rows[f"{module}.{case['op']}"].append((case, first))
         if len(groups) == 1:
             continue
-        why = permitted(family, groups)
+        why = permitted(case, family, groups)
         if why:
             allowed[why] += 1
             allowed_examples.setdefault(why, case["id"])
