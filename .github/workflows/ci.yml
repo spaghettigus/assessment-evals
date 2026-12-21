@@ -43,6 +43,7 @@ jobs:
             rust:
               - *shared
               - 'rust/**'
+              - 'differential/rust/**'
             python:
               - *shared
               - 'python/**'
@@ -106,11 +107,31 @@ jobs:
           install_args: just dart
       - run: just dart
 
+  # Generated inputs through every language: any two that disagree fail the run. Pull requests and
+  # pushes use one fixed seed, so a failure is the change's doing. The weekly run takes its seed
+  # from the run number and goes through many more cases, so it explores. The seed is the first
+  # line of the log, and `just differential <seed> <count>` repeats the run.
+  differential:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: just rust python uv node pnpm dart
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: rust
+      - run: just differential-check
+      - env:
+          SEED: ${{ github.event_name == 'schedule' && github.run_number || '20260101' }}
+          COUNT: ${{ github.event_name == 'schedule' && '50000' || '10000' }}
+        run: just differential "$SEED" "$COUNT"
+
   # The one check a branch rule needs to require. A language job that the
   # filter skipped counts as passed; a failed or cancelled one does not.
   ci:
     if: always()
-    needs: [vectors, rust, python, typescript, dart]
+    needs: [vectors, rust, python, typescript, dart, differential]
     runs-on: ubuntu-latest
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')

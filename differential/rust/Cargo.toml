@@ -1,0 +1,16 @@
+[package]
+name = "differential"
+workspace = "../../rust"
+description = "Reads a differential case file and writes the results of the Rust implementations."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+grounding = { path = "../../rust/crates/grounding" }
+math_verify = { path = "../../rust/crates/math_verify" }
+serde_json = "1"
+
+[lints]
+workspace = true

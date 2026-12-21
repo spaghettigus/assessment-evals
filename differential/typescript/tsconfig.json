@@ -1,0 +1,8 @@
+{
+  "extends": "../../typescript/tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": ["../../typescript/node_modules/@types"],
+    "paths": { "vitest": ["../../typescript/node_modules/vitest/dist/index.d.ts"] }
+  },
+  "include": ["*.ts"]
+}
