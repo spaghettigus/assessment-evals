@@ -1,0 +1,603 @@
+{
+  "module": "stats",
+  "version": 1,
+  "cases": [
+    {
+      "id": "wilson-zero-of-ten",
+      "op": "wilson",
+      "input": {
+        "successes": 0,
+        "trials": 10
+      },
+      "expected": {
+        "low": 0.0,
+        "high": 0.2775327998628892
+      },
+      "note": "Lower bound is exactly 0; the normal approximation would give a zero-width interval."
+    },
+    {
+      "id": "wilson-ten-of-ten",
+      "op": "wilson",
+      "input": {
+        "successes": 10,
+        "trials": 10
+      },
+      "expected": {
+        "low": 0.7224672001371107,
+        "high": 1.0
+      },
+      "note": "Upper bound is exactly 1."
+    },
+    {
+      "id": "wilson-half",
+      "op": "wilson",
+      "input": {
+        "successes": 5,
+        "trials": 10
+      },
+      "expected": {
+        "low": 0.236593090512564,
+        "high": 0.7634069094874361
+      },
+      "note": "Symmetric about one half."
+    },
+    {
+      "id": "wilson-three-of-three",
+      "op": "wilson",
+      "input": {
+        "successes": 3,
+        "trials": 3
+      },
+      "expected": {
+        "low": 0.4385029682449546,
+        "high": 1.0
+      },
+      "note": "The smallest run count in common use."
+    },
+    {
+      "id": "wilson-one-trial",
+      "op": "wilson",
+      "input": {
+        "successes": 1,
+        "trials": 1
+      },
+      "expected": {
+        "low": 0.20654931437723745,
+        "high": 1.0
+      },
+      "note": "A single run still yields an interval."
+    },
+    {
+      "id": "wilson-large",
+      "op": "wilson",
+      "input": {
+        "successes": 180,
+        "trials": 200
+      },
+      "expected": {
+        "low": 0.8505941875672826,
+        "high": 0.9343295513309041
+      },
+      "note": "A large sample narrows the interval."
+    },
+    {
+      "id": "wilson-no-trials",
+      "op": "wilson",
+      "input": {
+        "successes": 0,
+        "trials": 0
+      },
+      "expected": {
+        "invalid": true
+      },
+      "note": "No runs."
+    },
+    {
+      "id": "wilson-negative-successes",
+      "op": "wilson",
+      "input": {
+        "successes": -1,
+        "trials": 5
+      },
+      "expected": {
+        "invalid": true
+      },
+      "note": "Negative count."
+    },
+    {
+      "id": "wilson-more-successes-than-trials",
+      "op": "wilson",
+      "input": {
+        "successes": 6,
+        "trials": 5
+      },
+      "expected": {
+        "invalid": true
+      },
+      "note": "More passes than runs."
+    },
+    {
+      "id": "newcombe-published-example",
+      "op": "newcombe_difference",
+      "input": {
+        "baseline": {
+          "passes": 48,
+          "runs": 80
+        },
+        "candidate": {
+          "passes": 56,
+          "runs": 70
+        }
+      },
+      "expected": {
+        "difference": 0.20000000000000007,
+        "low": 0.05243147240236498,
+        "high": 0.333872654036906
+      },
+      "note": "Newcombe (1998) reports 0.0524 to 0.3339 for these counts."
+    },
+    {
+      "id": "newcombe-identical-sides",
+      "op": "newcombe_difference",
+      "input": {
+        "baseline": {
+          "passes": 9,
+          "runs": 10
+        },
+        "candidate": {
+          "passes": 9,
+          "runs": 10
+        }
+      },
+      "expected": {
+        "difference": 0.0,
+        "low": -0.3150421482518651,
+        "high": 0.3150421482518651
+      },
+      "note": "No difference; the interval straddles zero."
+    },
+    {
+      "id": "newcombe-both-perfect",
+      "op": "newcombe_difference",
+      "input": {
+        "baseline": {
+          "passes": 5,
+          "runs": 5
+        },
+        "candidate": {
+          "passes": 5,
+          "runs": 5
+        }
+      },
+      "expected": {
+        "difference": 0.0,
+        "low": -0.43448246478317487,
+        "high": 0.43448246478317487
+      },
+      "note": "Both sides at n/n still give a non-degenerate interval."
+    },
+    {
+      "id": "newcombe-drop",
+      "op": "newcombe_difference",
+      "input": {
+        "baseline": {
+          "passes": 19,
+          "runs": 20
+        },
+        "candidate": {
+          "passes": 5,
+          "runs": 10
+        }
+      },
+      "expected": {
+        "difference": -0.44999999999999996,
+        "low": -0.7165969527553604,
+        "high": -0.12746624806133722
+      },
+      "note": "A large drop from a long baseline."
+    },
+    {
+      "id": "newcombe-invalid-side",
+      "op": "newcombe_difference",
+      "input": {
+        "baseline": {
+          "passes": 3,
+          "runs": 0
+        },
+        "candidate": {
+          "passes": 3,
+          "runs": 3
+        }
+      },
+      "expected": {
+        "invalid": true
+      },
+      "note": "A side with no runs."
+    },
+    {
+      "id": "compare-clear-improvement",
+      "op": "compare",
+      "input": {
+        "baseline": {
+          "passes": 48,
+          "runs": 80
+        },
+        "candidate": {
+          "passes": 56,
+          "runs": 70
+        }
+      },
+      "expected": {
+        "verdict": "better"
+      },
+      "note": "The interval excludes zero on the high side."
+    },
+    {
+      "id": "compare-clear-regression",
+      "op": "compare",
+      "input": {
+        "baseline": {
+          "passes": 19,
+          "runs": 20
+        },
+        "candidate": {
+          "passes": 5,
+          "runs": 10
+        }
+      },
+      "expected": {
+        "verdict": "worse"
+      },
+      "note": "The interval excludes zero on the low side."
+    },
+    {
+      "id": "compare-no-difference",
+      "op": "compare",
+      "input": {
+        "baseline": {
+          "passes": 18,
+          "runs": 20
+        },
+        "candidate": {
+          "passes": 17,
+          "runs": 20
+        }
+      },
+      "expected": {
+        "verdict": "no_difference"
+      },
+      "note": "Enough runs, and the interval includes zero."
+    },
+    {
+      "id": "compare-too-few-runs",
+      "op": "compare",
+      "input": {
+        "baseline": {
+          "passes": 3,
+          "runs": 3
+        },
+        "candidate": {
+          "passes": 2,
+          "runs": 3
+        }
+      },
+      "expected": {
+        "verdict": "too_few_runs"
+      },
+      "note": "Three runs a side cannot show a difference either way."
+    },
+    {
+      "id": "compare-perfect-candidate-short",
+      "op": "compare",
+      "input": {
+        "baseline": {
+          "passes": 18,
+          "runs": 20
+        },
+        "candidate": {
+          "passes": 3,
+          "runs": 3
+        }
+      },
+      "expected": {
+        "verdict": "too_few_runs"
+      },
+      "note": "3/3 against a long baseline: a rule that treats 3/3 as an exact 100% calls this better."
+    },
+    {
+      "id": "compare-min-runs-override",
+      "op": "compare",
+      "input": {
+        "baseline": {
+          "passes": 3,
+          "runs": 3
+        },
+        "candidate": {
+          "passes": 2,
+          "runs": 3
+        },
+        "min_runs": 3
+      },
+      "expected": {
+        "verdict": "no_difference"
+      },
+      "note": "The caller lowers min_runs and accepts the weaker statement."
+    },
+    {
+      "id": "compare-regression-with-few-runs",
+      "op": "compare",
+      "input": {
+        "baseline": {
+          "passes": 20,
+          "runs": 20
+        },
+        "candidate": {
+          "passes": 0,
+          "runs": 3
+        }
+      },
+      "expected": {
+        "verdict": "worse"
+      },
+      "note": "A regression is reported even when a side is short."
+    },
+    {
+      "id": "compare-invalid",
+      "op": "compare",
+      "input": {
+        "baseline": {
+          "passes": 1,
+          "runs": 0
+        },
+        "candidate": {
+          "passes": 1,
+          "runs": 1
+        }
+      },
+      "expected": {
+        "verdict": "invalid"
+      },
+      "note": "A side with no runs."
+    },
+    {
+      "id": "kappa-perfect-agreement",
+      "op": "cohen_kappa",
+      "input": {
+        "matrix": [
+          [
+            10,
+            0
+          ],
+          [
+            0,
+            10
+          ]
+        ]
+      },
+      "expected": {
+        "kappa": 1.0
+      },
+      "note": "Kappa is 1."
+    },
+    {
+      "id": "kappa-chance-level",
+      "op": "cohen_kappa",
+      "input": {
+        "matrix": [
+          [
+            25,
+            25
+          ],
+          [
+            25,
+            25
+          ]
+        ]
+      },
+      "expected": {
+        "kappa": 0.0
+      },
+      "note": "Agreement equal to chance gives 0."
+    },
+    {
+      "id": "kappa-textbook",
+      "op": "cohen_kappa",
+      "input": {
+        "matrix": [
+          [
+            20,
+            5
+          ],
+          [
+            10,
+            15
+          ]
+        ]
+      },
+      "expected": {
+        "kappa": 0.4
+      },
+      "note": "po = 0.7, pe = 0.5, kappa = 0.4."
+    },
+    {
+      "id": "kappa-worse-than-chance",
+      "op": "cohen_kappa",
+      "input": {
+        "matrix": [
+          [
+            0,
+            10
+          ],
+          [
+            10,
+            0
+          ]
+        ]
+      },
+      "expected": {
+        "kappa": -1.0
+      },
+      "note": "Systematic disagreement gives -1."
+    },
+    {
+      "id": "kappa-large-counts",
+      "op": "cohen_kappa",
+      "input": {
+        "matrix": [
+          [
+            3000000000,
+            1000000000
+          ],
+          [
+            1000000000,
+            3000000000
+          ]
+        ]
+      },
+      "expected": {
+        "kappa": 0.5
+      },
+      "note": "Eight thousand million items: the totals multiply past 64 bits, and kappa is still 0.5."
+    },
+    {
+      "id": "kappa-nearly-perfect",
+      "op": "cohen_kappa",
+      "input": {
+        "matrix": [
+          [
+            1000000000,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "expected": {
+        "kappa": 0.49999999900000003
+      },
+      "note": "Exactly (n-1)/(2(n+1)) with n = 10^9, about 0.499999999. Subtracting two rounded rates gives 0.5000000139."
+    },
+    {
+      "id": "kappa-three-categories",
+      "op": "cohen_kappa",
+      "input": {
+        "matrix": [
+          [
+            8,
+            1,
+            1
+          ],
+          [
+            2,
+            6,
+            2
+          ],
+          [
+            0,
+            3,
+            7
+          ]
+        ]
+      },
+      "expected": {
+        "kappa": 0.55
+      },
+      "note": "A three-way table."
+    },
+    {
+      "id": "kappa-one-category",
+      "op": "cohen_kappa",
+      "input": {
+        "matrix": [
+          [
+            10,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": {
+        "undefined": true
+      },
+      "note": "Both raters used one category, so pe = 1."
+    },
+    {
+      "id": "kappa-empty",
+      "op": "cohen_kappa",
+      "input": {
+        "matrix": []
+      },
+      "expected": {
+        "undefined": true
+      },
+      "note": "No table."
+    },
+    {
+      "id": "kappa-not-square",
+      "op": "cohen_kappa",
+      "input": {
+        "matrix": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ]
+        ]
+      },
+      "expected": {
+        "undefined": true
+      },
+      "note": "Two rows, three columns."
+    },
+    {
+      "id": "kappa-all-zero",
+      "op": "cohen_kappa",
+      "input": {
+        "matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "expected": {
+        "undefined": true
+      },
+      "note": "No items."
+    },
+    {
+      "id": "kappa-negative-count",
+      "op": "cohen_kappa",
+      "input": {
+        "matrix": [
+          [
+            5,
+            -1
+          ],
+          [
+            1,
+            5
+          ]
+        ]
+      },
+      "expected": {
+        "undefined": true
+      },
+      "note": "A negative cell."
+    }
+  ]
+}

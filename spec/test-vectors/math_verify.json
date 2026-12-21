@@ -1,0 +1,2064 @@
+{
+  "module": "math_verify",
+  "version": 1,
+  "cases": [
+    {
+      "id": "value-integers",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "2 + 3 * 4",
+        "option": "14"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Multiplication binds tighter than addition."
+    },
+    {
+      "id": "value-fraction-and-decimal",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "3/4",
+        "option": "0.75"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "A decimal is an exact rational."
+    },
+    {
+      "id": "value-repeating-third",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "1/3",
+        "option": "0.333"
+      },
+      "expected": {
+        "status": "no_match",
+        "reason": "different_value"
+      },
+      "note": "0.333 is 333/1000, not 1/3."
+    },
+    {
+      "id": "value-power-before-minus",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "-3^2",
+        "option": "-9"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "The exponent binds tighter than the minus sign."
+    },
+    {
+      "id": "value-parenthesised-negative",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "(-3)^2",
+        "option": "9"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Parentheses change the base."
+    },
+    {
+      "id": "value-nested",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "2(3 + 4)^2 - 1/2",
+        "option": "195/2"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Juxtaposition with a parenthesised factor."
+    },
+    {
+      "id": "value-zero-exponent",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "7^0",
+        "option": "1"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Anything to the power zero is one."
+    },
+    {
+      "id": "value-has-variable",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "2x",
+        "option": "4"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "not_numeric"
+      },
+      "note": "The value relation needs numbers on both sides."
+    },
+    {
+      "id": "value-words",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "12",
+        "option": "twelve"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "Words are not read."
+    },
+    {
+      "id": "value-units",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "12",
+        "option": "12 cm"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "Units are not read."
+    },
+    {
+      "id": "value-division-by-zero",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "1",
+        "option": "5/(2-2)"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "division_by_zero"
+      },
+      "note": "A zero divisor."
+    },
+    {
+      "id": "value-unbalanced",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "1",
+        "option": "(1"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "Unbalanced parenthesis."
+    },
+    {
+      "id": "value-empty",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "1",
+        "option": ""
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "An empty option."
+    },
+    {
+      "id": "value-number-after-variable",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "2x",
+        "option": "x2"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "A number may not follow a variable."
+    },
+    {
+      "id": "value-two-numbers",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "6",
+        "option": "2 3"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "Two numbers side by side are not a product."
+    },
+    {
+      "id": "value-uppercase",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "x",
+        "option": "X"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "Variables are lowercase."
+    },
+    {
+      "id": "equivalent-square-of-difference",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "(a-b)^2",
+        "option": "a^2 - 2ab + b^2"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Expansion."
+    },
+    {
+      "id": "equivalent-sign-error",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "(a-b)^2",
+        "option": "a^2 - 2ab - b^2"
+      },
+      "expected": {
+        "status": "no_match",
+        "reason": "different_value"
+      },
+      "note": "The common sign error is a different polynomial."
+    },
+    {
+      "id": "equivalent-reordered",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "3x + 2y",
+        "option": "2y + 3x"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Order of terms does not matter."
+    },
+    {
+      "id": "equivalent-difference-of-squares",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "(x+3)(x-3)",
+        "option": "x^2 - 9"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Product of two factors."
+    },
+    {
+      "id": "equivalent-rational-coefficient",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "x/2 + x/3",
+        "option": "(5/6)x"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Coefficients are exact rationals."
+    },
+    {
+      "id": "equivalent-three-variables",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "x(y+z)",
+        "option": "xy + xz"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Three variables are allowed."
+    },
+    {
+      "id": "equivalent-cancels-to-zero",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "x - x",
+        "option": "0"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "A polynomial with no terms is zero."
+    },
+    {
+      "id": "equivalent-ambiguous-division",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "x/2",
+        "option": "1/2x"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "ambiguous_division"
+      },
+      "note": "1/2x could be (1/2)x or 1/(2x)."
+    },
+    {
+      "id": "equivalent-explicit-half",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "x/2",
+        "option": "(1/2)x"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Parentheses remove the ambiguity."
+    },
+    {
+      "id": "equivalent-division-by-variable",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "x",
+        "option": "x/x"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "division_by_variable"
+      },
+      "note": "The divisor contains a variable."
+    },
+    {
+      "id": "equivalent-four-variables",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "a+b+c+d",
+        "option": "a+b+c+d"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:variables"
+      },
+      "note": "Four distinct variables."
+    },
+    {
+      "id": "reduced-lowest-terms",
+      "op": "check",
+      "input": {
+        "relation": "reduced",
+        "given": "6/8",
+        "option": "3/4"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Same value, lowest terms."
+    },
+    {
+      "id": "reduced-unreduced-option",
+      "op": "check",
+      "input": {
+        "relation": "reduced",
+        "given": "6/8",
+        "option": "6/8"
+      },
+      "expected": {
+        "status": "no_match",
+        "reason": "not_reduced"
+      },
+      "note": "Same value, but not in lowest terms: a fair wrong answer."
+    },
+    {
+      "id": "reduced-decimal-form",
+      "op": "check",
+      "input": {
+        "relation": "reduced",
+        "given": "6/8",
+        "option": "0.75"
+      },
+      "expected": {
+        "status": "no_match",
+        "reason": "not_reduced"
+      },
+      "note": "A decimal is not the fraction form."
+    },
+    {
+      "id": "reduced-integer",
+      "op": "check",
+      "input": {
+        "relation": "reduced",
+        "given": "12/4",
+        "option": "3"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "An integer is in lowest terms."
+    },
+    {
+      "id": "reduced-over-one",
+      "op": "check",
+      "input": {
+        "relation": "reduced",
+        "given": "12/4",
+        "option": "3/1"
+      },
+      "expected": {
+        "status": "no_match",
+        "reason": "not_reduced"
+      },
+      "note": "A denominator of 1 is not the reduced form."
+    },
+    {
+      "id": "reduced-negative",
+      "op": "check",
+      "input": {
+        "relation": "reduced",
+        "given": "-4/6",
+        "option": "-2/3"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "A leading minus sign is allowed."
+    },
+    {
+      "id": "reduced-wrong-value",
+      "op": "check",
+      "input": {
+        "relation": "reduced",
+        "given": "6/8",
+        "option": "2/3"
+      },
+      "expected": {
+        "status": "no_match",
+        "reason": "different_value"
+      },
+      "note": "Lowest terms, but a different number."
+    },
+    {
+      "id": "reduced-spaces",
+      "op": "check",
+      "input": {
+        "relation": "reduced",
+        "given": "6/8",
+        "option": " 3 / 4 "
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Spaces are ignored."
+    },
+    {
+      "id": "factored-complete",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "2x^2 - 8",
+        "option": "2(x-2)(x+2)"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Constant first, two linear factors."
+    },
+    {
+      "id": "factored-partial",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "2x^2 - 8",
+        "option": "2(x^2 - 4)"
+      },
+      "expected": {
+        "status": "no_match",
+        "reason": "not_fully_factored"
+      },
+      "note": "The quadratic factor has discriminant 16, a perfect square."
+    },
+    {
+      "id": "factored-common-divisor-left-in",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "2x^2 - 8",
+        "option": "(2x-4)(x+2)"
+      },
+      "expected": {
+        "status": "no_match",
+        "reason": "not_fully_factored"
+      },
+      "note": "Equal to the given, but 2x-4 still has a factor of 2."
+    },
+    {
+      "id": "factored-not-a-product",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "2x^2 - 8",
+        "option": "2x^2 - 8"
+      },
+      "expected": {
+        "status": "no_match",
+        "reason": "not_fully_factored"
+      },
+      "note": "The expanded form is one factor whose coefficients share a divisor."
+    },
+    {
+      "id": "factored-wrong-polynomial",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "2x^2 - 8",
+        "option": "2(x-2)(x-2)"
+      },
+      "expected": {
+        "status": "no_match",
+        "reason": "different_value"
+      },
+      "note": "Completely factored, but a different polynomial."
+    },
+    {
+      "id": "factored-power",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "x^2 + 6x + 9",
+        "option": "(x+3)^2"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "A repeated factor written as a power."
+    },
+    {
+      "id": "factored-irreducible-quadratic",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "x^3 + x",
+        "option": "x(x^2 + 1)"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "x^2 + 1 has a negative discriminant and does not factor over the rationals."
+    },
+    {
+      "id": "factored-leading-minus",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "4 - x^2",
+        "option": "-(x-2)(x+2)"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "A leading minus sign is allowed."
+    },
+    {
+      "id": "factored-cubic-factor",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "x^4 - x",
+        "option": "x(x^3 - 1)"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "cannot_decide_factor"
+      },
+      "note": "Deciding whether a cubic factors is out of scope."
+    },
+    {
+      "id": "factored-two-variable-linear",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "ax + ay",
+        "option": "a(x+y)"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "A linear factor may have two variables."
+    },
+    {
+      "id": "factored-parenthesised-constant",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "2x + 2",
+        "option": "(2)(x+1)"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Parentheses only group, so (2) is the leading constant."
+    },
+    {
+      "id": "factored-decimal-constant",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "2x + 2",
+        "option": "2.0(x+1)"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "The leading constant is any number literal."
+    },
+    {
+      "id": "factored-unit-constant",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "x + 1",
+        "option": "1(x+1)"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "A leading 1 is a leading constant like any other."
+    },
+    {
+      "id": "factored-leading-plus",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "x^2 - 1",
+        "option": "+(x+1)(x-1)"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "A sign is ignored when the factors are listed."
+    },
+    {
+      "id": "factored-sign-on-second-factor",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "1 - x^2",
+        "option": "(x+1)*-(x-1)"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "The sign belongs to the value, which is compared separately; the factor is x-1."
+    },
+    {
+      "id": "factored-double-negation",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "x^2 - 1",
+        "option": "--(x-1)(x+1)"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Two signs on the first factor."
+    },
+    {
+      "id": "factored-sign-over-product",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "-2x - 2",
+        "option": "-(2(x+1))"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "A sign over a parenthesised product does not hide its factors."
+    },
+    {
+      "id": "factored-nested-product",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "2x^2 + 2x",
+        "option": "(2x)(x+1)"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Nested products are flattened: the factors are 2, x and x+1."
+    },
+    {
+      "id": "factored-constant-last",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "2x",
+        "option": "x*2"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "cannot_decide_factor"
+      },
+      "note": "A constant that is not first is not a leading constant, and the option is not marked wrong for it."
+    },
+    {
+      "id": "factored-constant-power",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "4x + 4",
+        "option": "2^2(x+1)"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "cannot_decide_factor"
+      },
+      "note": "A power of a number is a constant factor."
+    },
+    {
+      "id": "factored-two-constants",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "6x + 6",
+        "option": "2*3(x+1)"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "cannot_decide_factor"
+      },
+      "note": "Only the first is a leading constant."
+    },
+    {
+      "id": "factored-trailing-one",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "x^2 - 1",
+        "option": "(x-1)(x+1)*1"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "cannot_decide_factor"
+      },
+      "note": "A constant factor at the end."
+    },
+    {
+      "id": "factored-division-in-product",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "x^2 - 1",
+        "option": "(x+1)/1*(x-1)"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "cannot_decide_factor"
+      },
+      "note": "A product that contains a division has no factor list."
+    },
+    {
+      "id": "factored-parenthesised-quotient",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "x^2 - 1",
+        "option": "((x+1)/1)(x-1)"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "cannot_decide_factor"
+      },
+      "note": "A quotient in parentheses is undecided like one in the chain."
+    },
+    {
+      "id": "factored-quotient-beside-reducible-factor",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "2x^2 - 2",
+        "option": "((x+1)/1)(2x-2)"
+      },
+      "expected": {
+        "status": "no_match",
+        "reason": "not_fully_factored"
+      },
+      "note": "The other operands are still classified, and a reducible one decides."
+    },
+    {
+      "id": "factored-division-in-chain-hides-reducible",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "2x^2 - 2",
+        "option": "(x+1)/1*(2x-2)"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "cannot_decide_factor"
+      },
+      "note": "A chain with a division has no factor list at all, so the reducible 2x-2 is not looked at."
+    },
+    {
+      "id": "factored-power-of-product",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "x^4 + 2x^3 + x^2",
+        "option": "(x(x+1))^2"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "The base of the power is a product, and its operands x and x+1 are the factors."
+    },
+    {
+      "id": "factored-power-of-power",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "x^4",
+        "option": "(x^2)^2"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "The base of the outer power is a power, and its base x is the factor."
+    },
+    {
+      "id": "factored-power-of-product-with-constant",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "4x^2",
+        "option": "(2x)^2"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "cannot_decide_factor"
+      },
+      "note": "Inside the base the 2 is a constant that is not the leading constant of the option."
+    },
+    {
+      "id": "factored-odd-form-wrong-value",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "3x",
+        "option": "x*2"
+      },
+      "expected": {
+        "status": "no_match",
+        "reason": "different_value"
+      },
+      "note": "A different polynomial is wrong whatever its form."
+    },
+    {
+      "id": "reduced-given-has-variable",
+      "op": "check",
+      "input": {
+        "relation": "reduced",
+        "given": "x/2",
+        "option": "x/2"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "not_numeric"
+      },
+      "note": "The reduced relation needs a number."
+    },
+    {
+      "id": "factored-explicit-times",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "2x^2 - 8",
+        "option": "2*(x-2)*(x+2)"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "An explicit multiplication sign joins factors exactly as juxtaposition does."
+    },
+    {
+      "id": "factored-constant-only",
+      "op": "check",
+      "input": {
+        "relation": "factored",
+        "given": "8",
+        "option": "8"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "A constant has no factors left to classify."
+    },
+    {
+      "id": "value-divisor-cancels-to-zero",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "x",
+        "option": "1/(x-x)"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "division_by_zero"
+      },
+      "note": "The divisor is judged after evaluation: x-x is the constant zero, not a variable."
+    },
+    {
+      "id": "solution-single",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "2x + 1 = 7",
+        "option": "x = 3"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Checked by substitution."
+    },
+    {
+      "id": "solution-bare-number",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "2x + 1 = 7",
+        "option": "3"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "One variable, so a bare number is enough."
+    },
+    {
+      "id": "solution-wrong",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "2x + 1 = 7",
+        "option": "x = 4"
+      },
+      "expected": {
+        "status": "no_match",
+        "reason": "different_value"
+      },
+      "note": "9 is not 7."
+    },
+    {
+      "id": "solution-plus-minus",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x^2 = 9",
+        "option": "x = ±3"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Both signs satisfy the equation."
+    },
+    {
+      "id": "solution-or",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x^2 - 5x + 6 = 0",
+        "option": "x = 2 or x = 3"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Two alternatives, both satisfy."
+    },
+    {
+      "id": "solution-one-alternative-wrong",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x^2 - 5x + 6 = 0",
+        "option": "x = 2 or x = 4"
+      },
+      "expected": {
+        "status": "no_match",
+        "reason": "different_value"
+      },
+      "note": "Every alternative must satisfy the equation."
+    },
+    {
+      "id": "solution-pair",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x + 2y = 5",
+        "option": "x = 1, y = 2"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Two variables, both assigned."
+    },
+    {
+      "id": "solution-pair-and",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x + 2y = 5",
+        "option": "x = 3 and y = 1"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "The word 'and' joins assignments."
+    },
+    {
+      "id": "solution-missing-variable",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x + 2y = 5",
+        "option": "x = 1"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "incomplete_assignment"
+      },
+      "note": "y is not assigned."
+    },
+    {
+      "id": "solution-fraction",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "4x = 2",
+        "option": "x = 1/2"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "The value may be any constant expression."
+    },
+    {
+      "id": "solution-not-an-equation",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "2x + 1",
+        "option": "x = 3"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "not_an_equation"
+      },
+      "note": "The given has no equals sign."
+    },
+    {
+      "id": "solution-two-equals",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x = y = 2",
+        "option": "x = 2, y = 2"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "not_an_equation"
+      },
+      "note": "More than one equals sign."
+    },
+    {
+      "id": "limit-input-chars",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "1",
+        "option": "1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:input_chars"
+      },
+      "note": "301 characters."
+    },
+    {
+      "id": "limit-depth",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "1",
+        "option": "(((((((((((((((((((((((((((((((((1)))))))))))))))))))))))))))))))))"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:depth"
+      },
+      "note": "33 levels of nesting."
+    },
+    {
+      "id": "limit-depth-at-bound",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "1",
+        "option": "((((((((((((((((((((((((((((((((1))))))))))))))))))))))))))))))))"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "32 levels is allowed."
+    },
+    {
+      "id": "limit-exponent",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "1",
+        "option": "2^33"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:exponent"
+      },
+      "note": "An exponent of 33."
+    },
+    {
+      "id": "limit-exponent-at-bound",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "4294967296",
+        "option": "2^32"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "An exponent of 32 is allowed."
+    },
+    {
+      "id": "limit-number-bits",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "1",
+        "option": "(2^32)^32"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:number_bits"
+      },
+      "note": "2^1024 has 1025 bits."
+    },
+    {
+      "id": "limit-degree",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "x",
+        "option": "(x^4)^5"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:degree"
+      },
+      "note": "Degree 20."
+    },
+    {
+      "id": "limit-terms",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "x+y+z",
+        "option": "(x+y+z)^16"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:terms"
+      },
+      "note": "153 terms at degree 16."
+    },
+    {
+      "id": "order-alphabet-before-division",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "x",
+        "option": "y/y"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "The letter y is not in the given, and that is decided before the division is looked at."
+    },
+    {
+      "id": "order-alphabet-before-variable-limit",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "12",
+        "option": "abcd"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "Four letters the given does not use: unreadable, not a variable-limit failure."
+    },
+    {
+      "id": "order-given-read-first",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "x/0",
+        "option": "@"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "division_by_zero"
+      },
+      "note": "The given cannot be read, so its reason is reported and the option is never looked at."
+    },
+    {
+      "id": "order-tab-is-not-a-space",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "2",
+        "option": "1\t+ 1"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "Only U+0020 separates tokens."
+    },
+    {
+      "id": "solution-value-has-variable",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x + 2y = 5",
+        "option": "x = y, y = 1"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "not_numeric"
+      },
+      "note": "An assigned value must be a constant."
+    },
+    {
+      "id": "solution-letter-outside-equation",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "2x + 1 = 7",
+        "option": "x = k"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "k is not a letter of the equation."
+    },
+    {
+      "id": "solution-two-plus-minus",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x^2 + y^2 = 2",
+        "option": "x = ±1, y = ±1"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Two plus-minus signs expand to four alternatives, and all four satisfy the equation."
+    },
+    {
+      "id": "solution-or-inside-word-is-not-a-separator",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "o + r = 3",
+        "option": "o = 1, r = 2"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "The letters o and r are variables here; 'or' separates only as a whole word."
+    },
+    {
+      "id": "order-variable-limit-is-a-character-check",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "1/0 + w + x + y + z",
+        "option": "1"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:variables"
+      },
+      "note": "Distinct letters are counted before anything is parsed, so the division is never reached."
+    },
+    {
+      "id": "order-variable-limit-counts-letters",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "w + x + y + z - z",
+        "option": "w + x + y"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:variables"
+      },
+      "note": "Four letters are written, although one cancels."
+    },
+    {
+      "id": "order-given-before-option-length",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "2$",
+        "option": "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "The given is read in full before the option is looked at, even for its length."
+    },
+    {
+      "id": "order-parse-before-number-size",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "x",
+        "option": "100000000000000000000000000000000000000000000000000000000000000000000000000000000/2x"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "ambiguous_division"
+      },
+      "note": "The number is too large, but that is found during evaluation and the division is a parsing fault."
+    },
+    {
+      "id": "order-read-before-relation",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "x",
+        "option": "1/0"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "division_by_zero"
+      },
+      "note": "Both strings are read before the relation asks whether the given is a number."
+    },
+    {
+      "id": "reduced-option-has-variable",
+      "op": "check",
+      "input": {
+        "relation": "reduced",
+        "given": "x - x + 3/4",
+        "option": "x + 3/4"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "not_numeric"
+      },
+      "note": "The option must be a number too."
+    },
+    {
+      "id": "reduced-leading-zero",
+      "op": "check",
+      "input": {
+        "relation": "reduced",
+        "given": "3/4",
+        "option": "03/4"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Leading zeros do not change the form."
+    },
+    {
+      "id": "reduced-negative-zero",
+      "op": "check",
+      "input": {
+        "relation": "reduced",
+        "given": "0",
+        "option": "-0"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Zero with a sign is still zero in lowest terms."
+    },
+    {
+      "id": "limit-checks-a-variable",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "x - x + 1",
+        "option": "1",
+        "limits": {
+          "max_degree": 0
+        }
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:degree"
+      },
+      "note": "The variable x is a sub-expression of degree 1, although it cancels."
+    },
+    {
+      "id": "limit-checks-the-first-term",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "x - x",
+        "option": "0",
+        "limits": {
+          "max_terms": 0
+        }
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:terms"
+      },
+      "note": "The first term of the sum has one term."
+    },
+    {
+      "id": "limit-zero-is-a-number",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "0",
+        "option": "0",
+        "limits": {
+          "max_number_bits": 0
+        }
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:number_bits"
+      },
+      "note": "Zero is 0/1, and its denominator is one bit long."
+    },
+    {
+      "id": "limit-not-inside-a-multiplication",
+      "op": "check",
+      "input": {
+        "relation": "equivalent",
+        "given": "1 - x^2",
+        "option": "(x+1)(1-x)",
+        "limits": {
+          "max_terms": 2
+        }
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "The product has two terms. The four it passes through while being multiplied out are not checked."
+    },
+    {
+      "id": "limit-variables-counts-both-sides",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "w + x = y + z",
+        "option": "w = 1, x = 1, y = 1, z = 1"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:variables"
+      },
+      "note": "An equation is one string, and it has four letters."
+    },
+    {
+      "id": "solution-substitution-has-no-limit",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x^2/4 = 28948022309329048855892746252171976963317496166410141009864396001978282409984",
+        "option": "x = 340282366920938463463374607431768211456"
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "x squared is 257 bits. Substitution is exact and unlimited, because the equation and the value were each checked."
+    },
+    {
+      "id": "solution-large-value-wrong",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x^2 = 4",
+        "option": "x = 1606938044258990275541962092341162602522202993782792835301376"
+      },
+      "expected": {
+        "status": "no_match",
+        "reason": "different_value"
+      },
+      "note": "The same rule on a wrong answer."
+    },
+    {
+      "id": "solution-bare-value-is-read-first",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x + y = 2",
+        "option": "1/0"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "division_by_zero"
+      },
+      "note": "The value is read before the option is asked whether it names every variable."
+    },
+    {
+      "id": "solution-length-is-as-written",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x = 1",
+        "option": "x = 1 or x = 1                                                                                                                                                                                                                                                   "
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:input_chars"
+      },
+      "note": "257 characters as written. The length is not taken after the word 'or' has been replaced."
+    },
+    {
+      "id": "solution-not-an-equation-before-option",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x = 1 = 2",
+        "option": "@"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "not_an_equation"
+      },
+      "note": "The given is decided in full before the option is looked at."
+    },
+    {
+      "id": "solution-doubled-equals",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x == 2",
+        "option": "x = 2"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "not_an_equation"
+      },
+      "note": "Two equals signs, whatever lies between them."
+    },
+    {
+      "id": "solution-difference-is-limited",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "(x+y+z)^14 = (x+y+z)^3",
+        "option": "x = 0, y = 0, z = 0"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:terms"
+      },
+      "note": "Each side is within the term limit (120 and 10). Their difference has 130 terms, and it is a value like any other."
+    },
+    {
+      "id": "solution-trailing-comma",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x + y = 2",
+        "option": "x = 1, y = 1,"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "The comma leaves an empty piece."
+    },
+    {
+      "id": "solution-missing-name",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x = 1",
+        "option": " = 1/0"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "The shape of an assignment is checked before its value is read."
+    },
+    {
+      "id": "solution-equation-without-variables",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x = x",
+        "option": "x = 1"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "incomplete_assignment"
+      },
+      "note": "Nothing is left to solve for, so no assignment can be complete."
+    },
+    {
+      "id": "chain-long-sum",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "2048",
+        "option": "1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1",
+        "limits": {
+          "max_input_chars": 4096
+        }
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "A sum of 2,048 ones. A chain is flat and must not use one stack frame per term."
+    },
+    {
+      "id": "chain-long-product",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "1",
+        "option": "1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1*1",
+        "limits": {
+          "max_input_chars": 4096
+        }
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "The same for a product."
+    },
+    {
+      "id": "chain-long-quotient",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "1",
+        "option": "1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1/1",
+        "limits": {
+          "max_input_chars": 4096
+        }
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "The same for a chain of divisions."
+    },
+    {
+      "id": "chain-many-signs",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "1",
+        "option": "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------1",
+        "limits": {
+          "max_input_chars": 4096
+        }
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "Four thousand minus signs."
+    },
+    {
+      "id": "limit-depth-at-maximum",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "1",
+        "option": "((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((1))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))",
+        "limits": {
+          "max_depth": 100
+        }
+      },
+      "expected": {
+        "status": "match"
+      },
+      "note": "max_depth may be raised to 100 and no further."
+    },
+    {
+      "id": "limit-override",
+      "op": "check",
+      "input": {
+        "relation": "value",
+        "given": "1",
+        "option": "2^5",
+        "limits": {
+          "max_exponent": 4
+        }
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "limit:exponent"
+      },
+      "note": "The caller lowers the exponent limit to 4."
+    },
+    {
+      "id": "claim-verified",
+      "op": "verify_claim",
+      "input": {
+        "stem": "What is 3/4 + 1/8?",
+        "relation": "value",
+        "given": "3/4 + 1/8",
+        "options": [
+          "7/8",
+          "4/12",
+          "1/3",
+          "3/32"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "verified"
+      },
+      "note": "The key matches and no other option does."
+    },
+    {
+      "id": "claim-wrong-key",
+      "op": "verify_claim",
+      "input": {
+        "stem": "What is 3/4 + 1/8?",
+        "relation": "value",
+        "given": "3/4 + 1/8",
+        "options": [
+          "7/8",
+          "4/12",
+          "1/3",
+          "3/32"
+        ],
+        "key": 1
+      },
+      "expected": {
+        "status": "rejected",
+        "reason": "key_does_not_match"
+      },
+      "note": "The option marked correct is 4/12."
+    },
+    {
+      "id": "claim-second-correct",
+      "op": "verify_claim",
+      "input": {
+        "relation": "value",
+        "given": "3/4 + 1/8",
+        "options": [
+          "7/8",
+          "0.875",
+          "1/3"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "rejected",
+        "reason": "second_correct_option"
+      },
+      "note": "0.875 equals 7/8, so two options are correct."
+    },
+    {
+      "id": "claim-reduced-allows-equal-distractor",
+      "op": "verify_claim",
+      "input": {
+        "stem": "Write 6/8 in simplest form.",
+        "relation": "reduced",
+        "given": "6/8",
+        "options": [
+          "3/4",
+          "6/8",
+          "2/3"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "verified"
+      },
+      "note": "6/8 has the right value but is not in lowest terms, so it is a fair distractor."
+    },
+    {
+      "id": "claim-factored-allows-partial-distractor",
+      "op": "verify_claim",
+      "input": {
+        "stem": "Factor 2x^2 - 8 completely.",
+        "relation": "factored",
+        "given": "2x^2 - 8",
+        "options": [
+          "2(x-2)(x+2)",
+          "2(x^2 - 4)",
+          "(2x-4)(x+2)"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "verified"
+      },
+      "note": "The distractors equal the given but are not completely factored."
+    },
+    {
+      "id": "claim-given-not-in-stem",
+      "op": "verify_claim",
+      "input": {
+        "stem": "What is 3 + 5?",
+        "relation": "value",
+        "given": "2 + 2",
+        "options": [
+          "4",
+          "5"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "given_not_in_stem"
+      },
+      "note": "The claim is true, but it is about an expression the question does not contain."
+    },
+    {
+      "id": "claim-given-in-stem-ignoring-spaces",
+      "op": "verify_claim",
+      "input": {
+        "stem": "What is 2 + 2?",
+        "relation": "value",
+        "given": "2+2",
+        "options": [
+          "4",
+          "5"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "verified"
+      },
+      "note": "Whitespace is removed from both before the search."
+    },
+    {
+      "id": "claim-stem-no-break-space",
+      "op": "verify_claim",
+      "input": {
+        "stem": "What is 2 + 2?",
+        "relation": "value",
+        "given": "2+2",
+        "options": [
+          "4",
+          "5"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "verified"
+      },
+      "note": "A no-break space in the stem is whitespace."
+    },
+    {
+      "id": "claim-stem-control-character",
+      "op": "verify_claim",
+      "input": {
+        "stem": "What is 2\u001c+2?",
+        "relation": "value",
+        "given": "2+2",
+        "options": [
+          "4",
+          "5"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "given_not_in_stem"
+      },
+      "note": "U+001C is not in the whitespace list, so it stays in the stem."
+    },
+    {
+      "id": "claim-unreadable-distractor",
+      "op": "verify_claim",
+      "input": {
+        "relation": "value",
+        "given": "10/4",
+        "options": [
+          "5/2",
+          "two and a half",
+          "3"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "option_skipped"
+      },
+      "note": "A distractor in words cannot be checked, so the claim is not certified."
+    },
+    {
+      "id": "claim-unreadable-key",
+      "op": "verify_claim",
+      "input": {
+        "relation": "value",
+        "given": "10/4",
+        "options": [
+          "two and a half",
+          "3"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "key_skipped"
+      },
+      "note": "The key itself cannot be read."
+    },
+    {
+      "id": "claim-rejection-outranks-skip",
+      "op": "verify_claim",
+      "input": {
+        "relation": "value",
+        "given": "10/4",
+        "options": [
+          "5/2",
+          "two and a half",
+          "2.5"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "rejected",
+        "reason": "second_correct_option"
+      },
+      "note": "One distractor is unreadable and another is a second correct answer."
+    },
+    {
+      "id": "claim-wrong-key-outranks-skip",
+      "op": "verify_claim",
+      "input": {
+        "relation": "value",
+        "given": "10/4",
+        "options": [
+          "3",
+          "two and a half"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "rejected",
+        "reason": "key_does_not_match"
+      },
+      "note": "The key is decisively wrong even though a distractor is unreadable."
+    },
+    {
+      "id": "claim-solution-incomplete-distractor",
+      "op": "verify_claim",
+      "input": {
+        "relation": "solution",
+        "given": "x^2 = 9",
+        "options": [
+          "x = ±3",
+          "x = 3",
+          "x = 9"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "verified"
+      },
+      "note": "x = 3 satisfies the equation but names one of the key's two values: incomplete, not a second key."
+    },
+    {
+      "id": "claim-solution-second-correct",
+      "op": "verify_claim",
+      "input": {
+        "relation": "solution",
+        "given": "x^2 = 9",
+        "options": [
+          "x = ±3",
+          "x = 3 or x = -3"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "rejected",
+        "reason": "second_correct_option"
+      },
+      "note": "The distractor names both values in another form."
+    },
+    {
+      "id": "claim-solution-skipped-key-no-exemption",
+      "op": "verify_claim",
+      "input": {
+        "relation": "solution",
+        "given": "x^2 = 9",
+        "options": [
+          "three",
+          "x = 3"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "rejected",
+        "reason": "second_correct_option"
+      },
+      "note": "The key cannot be read, so the incomplete-answer exception does not apply."
+    },
+    {
+      "id": "claim-solution-incomplete-key",
+      "op": "verify_claim",
+      "input": {
+        "relation": "solution",
+        "given": "x^2 = 9",
+        "options": [
+          "x = 3",
+          "x = ±3"
+        ],
+        "key": 0
+      },
+      "expected": {
+        "status": "rejected",
+        "reason": "second_correct_option"
+      },
+      "note": "The key names one value and a distractor names both."
+    }
+  ]
+}

@@ -1,0 +1,979 @@
+{
+  "module": "grounding",
+  "version": 1,
+  "cases": [
+    {
+      "id": "verify-exact",
+      "op": "verify",
+      "input": {
+        "source": "The mitochondrion is the site of aerobic respiration. It has two membranes.",
+        "quote": "site of aerobic respiration"
+      },
+      "expected": {
+        "found": true,
+        "start": 25,
+        "end": 52,
+        "slice": "site of aerobic respiration",
+        "matched_folded": false,
+        "occurrences": 1
+      },
+      "note": "A plain substring."
+    },
+    {
+      "id": "verify-trims-quote",
+      "op": "verify",
+      "input": {
+        "source": "The mitochondrion is the site of aerobic respiration. It has two membranes.",
+        "quote": "  two membranes \n"
+      },
+      "expected": {
+        "found": true,
+        "start": 61,
+        "end": 74,
+        "slice": "two membranes",
+        "matched_folded": false,
+        "occurrences": 1
+      },
+      "note": "Whitespace around the quote is ignored."
+    },
+    {
+      "id": "verify-not-in-source",
+      "op": "verify",
+      "input": {
+        "source": "The mitochondrion is the site of aerobic respiration. It has two membranes.",
+        "quote": "site of anaerobic respiration"
+      },
+      "expected": {
+        "found": false
+      },
+      "note": "One changed word is not found."
+    },
+    {
+      "id": "verify-case-differs",
+      "op": "verify",
+      "input": {
+        "source": "The mitochondrion is the site of aerobic respiration. It has two membranes.",
+        "quote": "the mitochondrion"
+      },
+      "expected": {
+        "found": false
+      },
+      "note": "Matching is case-sensitive."
+    },
+    {
+      "id": "verify-empty-quote",
+      "op": "verify",
+      "input": {
+        "source": "The mitochondrion is the site of aerobic respiration. It has two membranes.",
+        "quote": "   "
+      },
+      "expected": {
+        "found": false
+      },
+      "note": "A quote of only whitespace."
+    },
+    {
+      "id": "verify-straight-for-curly",
+      "op": "verify",
+      "input": {
+        "source": "She wrote: “Plants don’t eat—they make sugar.” That line is famous.",
+        "quote": "\"Plants don't eat-they make sugar.\""
+      },
+      "expected": {
+        "found": true,
+        "start": 11,
+        "end": 46,
+        "slice": "“Plants don’t eat—they make sugar.”",
+        "matched_folded": true,
+        "occurrences": 1
+      },
+      "note": "Straight quotes and a hyphen match curly quotes and an em dash; the slice is the source's own text."
+    },
+    {
+      "id": "verify-exact-pass-first",
+      "op": "verify",
+      "input": {
+        "source": "She wrote: “Plants don’t eat—they make sugar.” That line is famous.",
+        "quote": "Plants don’t eat"
+      },
+      "expected": {
+        "found": true,
+        "start": 12,
+        "end": 28,
+        "slice": "Plants don’t eat",
+        "matched_folded": false,
+        "occurrences": 1
+      },
+      "note": "A quote that already has the source's typography matches exactly."
+    },
+    {
+      "id": "verify-whitespace-run",
+      "op": "verify",
+      "input": {
+        "source": "Water boils at 100 degrees\nCelsius at sea level.",
+        "quote": "boils at 100 degrees Celsius"
+      },
+      "expected": {
+        "found": true,
+        "start": 6,
+        "end": 34,
+        "slice": "boils at 100 degrees\nCelsius",
+        "matched_folded": true,
+        "occurrences": 1
+      },
+      "note": "A no-break space and a line break each fold to one space."
+    },
+    {
+      "id": "verify-zero-width-removed",
+      "op": "verify",
+      "input": {
+        "source": "Photo​synthesis stores energy… slowly.",
+        "quote": "Photosynthesis stores"
+      },
+      "expected": {
+        "found": true,
+        "start": 0,
+        "end": 22,
+        "slice": "Photo​synthesis stores",
+        "matched_folded": true,
+        "occurrences": 1
+      },
+      "note": "A zero-width space inside a word is ignored, and the slice still contains it."
+    },
+    {
+      "id": "verify-ellipsis",
+      "op": "verify",
+      "input": {
+        "source": "Photo​synthesis stores energy… slowly.",
+        "quote": "energy... slowly"
+      },
+      "expected": {
+        "found": true,
+        "start": 23,
+        "end": 37,
+        "slice": "energy… slowly",
+        "matched_folded": true,
+        "occurrences": 1
+      },
+      "note": "Three full stops match the single ellipsis character."
+    },
+    {
+      "id": "verify-astral-offsets",
+      "op": "verify",
+      "input": {
+        "source": "🧪 Lab note: the sample turned blue. 🧪 The control stayed clear.",
+        "quote": "The control stayed clear"
+      },
+      "expected": {
+        "found": true,
+        "start": 38,
+        "end": 62,
+        "slice": "The control stayed clear",
+        "matched_folded": false,
+        "occurrences": 1
+      },
+      "note": "Two emoji come before the span. Counting UTF-16 units instead of code points gives start 40, not 38."
+    },
+    {
+      "id": "verify-word-edge",
+      "op": "verify",
+      "input": {
+        "source": "A particle is small. The art of measurement is old. Art matters.",
+        "quote": "art"
+      },
+      "expected": {
+        "found": true,
+        "start": 25,
+        "end": 28,
+        "slice": "art",
+        "matched_folded": false,
+        "occurrences": 1
+      },
+      "note": "The 'art' inside 'particle' is not a match; the standalone word is."
+    },
+    {
+      "id": "verify-inside-word-only",
+      "op": "verify",
+      "input": {
+        "source": "The particles collide.",
+        "quote": "article"
+      },
+      "expected": {
+        "found": false
+      },
+      "note": "The only occurrence is inside a longer word."
+    },
+    {
+      "id": "verify-punctuation-edge",
+      "op": "verify",
+      "input": {
+        "source": "Cells divide (mitosis) often.",
+        "quote": "(mitosis)"
+      },
+      "expected": {
+        "found": true,
+        "start": 13,
+        "end": 22,
+        "slice": "(mitosis)",
+        "matched_folded": false,
+        "occurrences": 1
+      },
+      "note": "A span that starts and ends with punctuation needs no word boundary."
+    },
+    {
+      "id": "verify-counts-occurrences",
+      "op": "verify",
+      "input": {
+        "source": "Energy is conserved. Energy is transferred. Energy is never created.",
+        "quote": "Energy is"
+      },
+      "expected": {
+        "found": true,
+        "start": 0,
+        "end": 9,
+        "slice": "Energy is",
+        "matched_folded": false,
+        "occurrences": 3
+      },
+      "note": "Three occurrences; the first is reported."
+    },
+    {
+      "id": "verify-accented-letter-is-word",
+      "op": "verify",
+      "input": {
+        "source": "Le résumé est court.",
+        "quote": "sum"
+      },
+      "expected": {
+        "found": false
+      },
+      "note": "The letters around 'sum' are accented, and accented letters are word characters."
+    },
+    {
+      "id": "verify-deleted-char-hides-leading-space",
+      "op": "verify",
+      "input": {
+        "source": "a word",
+        "quote": "​ word"
+      },
+      "expected": {
+        "found": true,
+        "start": 2,
+        "end": 6,
+        "slice": "word",
+        "matched_folded": true,
+        "occurrences": 1
+      },
+      "note": "The quote is trimmed again after folding, so the span does not take the space before it."
+    },
+    {
+      "id": "verify-deleted-char-hides-trailing-space",
+      "op": "verify",
+      "input": {
+        "source": "a word b",
+        "quote": "word ​"
+      },
+      "expected": {
+        "found": true,
+        "start": 2,
+        "end": 6,
+        "slice": "word",
+        "matched_folded": true,
+        "occurrences": 1
+      },
+      "note": "The same at the end of the quote."
+    },
+    {
+      "id": "verify-quote-folds-to-nothing",
+      "op": "verify",
+      "input": {
+        "source": "a​b",
+        "quote": "​"
+      },
+      "expected": {
+        "found": false
+      },
+      "note": "A quote made only of deleted characters has nothing to match, even though the source contains it."
+    },
+    {
+      "id": "verify-soft-hyphen-does-not-end-a-word",
+      "op": "verify",
+      "input": {
+        "source": "Take p­art of it.",
+        "quote": "art"
+      },
+      "expected": {
+        "found": false
+      },
+      "note": "The soft hyphen is skipped when looking for the neighbour, so 'art' is still inside a word."
+    },
+    {
+      "id": "verify-combining-mark-is-part-of-word",
+      "op": "verify",
+      "input": {
+        "source": "Un café noir.",
+        "quote": "cafe"
+      },
+      "expected": {
+        "found": false
+      },
+      "note": "The combining accent after 'e' is a word character, so 'cafe' ends inside a word."
+    },
+    {
+      "id": "verify-combining-mark-exact",
+      "op": "verify",
+      "input": {
+        "source": "Un café noir.",
+        "quote": "café"
+      },
+      "expected": {
+        "found": true,
+        "start": 3,
+        "end": 8,
+        "slice": "café",
+        "matched_folded": false,
+        "occurrences": 1
+      },
+      "note": "The whole word, accent included, is found."
+    },
+    {
+      "id": "verify-vowel-sign-is-part-of-word",
+      "op": "verify",
+      "input": {
+        "source": "किताब पढ़ो",
+        "quote": "क"
+      },
+      "expected": {
+        "found": false
+      },
+      "note": "A Devanagari consonant followed by its vowel sign is not a whole word."
+    },
+    {
+      "id": "verify-part-of-an-ellipsis",
+      "op": "verify",
+      "input": {
+        "source": "x……",
+        "quote": ".."
+      },
+      "expected": {
+        "found": false
+      },
+      "note": "Two full stops would start or end part-way through one ellipsis character."
+    },
+    {
+      "id": "verify-whole-ellipses",
+      "op": "verify",
+      "input": {
+        "source": "x……",
+        "quote": "..."
+      },
+      "expected": {
+        "found": true,
+        "start": 1,
+        "end": 2,
+        "slice": "…",
+        "matched_folded": true,
+        "occurrences": 2
+      },
+      "note": "Three full stops match each ellipsis character whole."
+    },
+    {
+      "id": "verify-two-ellipses",
+      "op": "verify",
+      "input": {
+        "source": "x……",
+        "quote": "......"
+      },
+      "expected": {
+        "found": true,
+        "start": 1,
+        "end": 3,
+        "slice": "……",
+        "matched_folded": true,
+        "occurrences": 1
+      },
+      "note": "Six full stops match the two ellipsis characters together."
+    },
+    {
+      "id": "verify-quote-starts-with-soft-hyphen",
+      "op": "verify",
+      "input": {
+        "source": "Take p­art of it.",
+        "quote": "­art"
+      },
+      "expected": {
+        "found": false
+      },
+      "note": "The soft hyphen at the start of the quote does not hide that 'art' begins inside a word."
+    },
+    {
+      "id": "verify-quote-ends-with-zero-width",
+      "op": "verify",
+      "input": {
+        "source": "The par​ticle moved.",
+        "quote": "par​"
+      },
+      "expected": {
+        "found": false
+      },
+      "note": "The same at the end of a span."
+    },
+    {
+      "id": "resolve-two-anchors",
+      "op": "resolve",
+      "input": {
+        "source": "The mitochondrion is the site of aerobic respiration. It has two membranes.",
+        "targets": [
+          {
+            "quote": "aerobic respiration"
+          },
+          {
+            "quote": "two membranes"
+          }
+        ]
+      },
+      "expected": {
+        "content_hash": "6cf7e97dcc071f694945e1e75e5722ea5bf266d462402de71dbcccd2c9b8bb23",
+        "anchors": [
+          {
+            "target": 0,
+            "start": 33,
+            "end": 52,
+            "slice": "aerobic respiration",
+            "matched_folded": false
+          },
+          {
+            "target": 1,
+            "start": 61,
+            "end": 74,
+            "slice": "two membranes",
+            "matched_folded": false
+          }
+        ],
+        "dropped": []
+      },
+      "note": "Both quotes resolve."
+    },
+    {
+      "id": "resolve-ambiguous",
+      "op": "resolve",
+      "input": {
+        "source": "Energy is conserved. Energy is transferred. Energy is never created.",
+        "targets": [
+          {
+            "quote": "Energy is"
+          }
+        ]
+      },
+      "expected": {
+        "content_hash": "cded14c96fcc049bc863c53b051c2b1dbbc8f49885521c52204bc67e4db223ab",
+        "anchors": [],
+        "dropped": [
+          {
+            "target": 0,
+            "reason": "ambiguous"
+          }
+        ]
+      },
+      "note": "Three matches and no occurrence index."
+    },
+    {
+      "id": "resolve-occurrence-picks-one",
+      "op": "resolve",
+      "input": {
+        "source": "Energy is conserved. Energy is transferred. Energy is never created.",
+        "targets": [
+          {
+            "quote": "Energy is",
+            "occurrence": 1
+          }
+        ]
+      },
+      "expected": {
+        "content_hash": "cded14c96fcc049bc863c53b051c2b1dbbc8f49885521c52204bc67e4db223ab",
+        "anchors": [
+          {
+            "target": 0,
+            "start": 21,
+            "end": 30,
+            "slice": "Energy is",
+            "matched_folded": false
+          }
+        ],
+        "dropped": []
+      },
+      "note": "The occurrence index selects the second match."
+    },
+    {
+      "id": "resolve-bad-occurrence",
+      "op": "resolve",
+      "input": {
+        "source": "Energy is conserved. Energy is transferred. Energy is never created.",
+        "targets": [
+          {
+            "quote": "Energy is",
+            "occurrence": 3
+          },
+          {
+            "quote": "Energy is",
+            "occurrence": -1
+          }
+        ]
+      },
+      "expected": {
+        "content_hash": "cded14c96fcc049bc863c53b051c2b1dbbc8f49885521c52204bc67e4db223ab",
+        "anchors": [],
+        "dropped": [
+          {
+            "target": 0,
+            "reason": "bad_occurrence"
+          },
+          {
+            "target": 1,
+            "reason": "bad_occurrence"
+          }
+        ]
+      },
+      "note": "Indexes outside the three matches."
+    },
+    {
+      "id": "resolve-not-found-and-empty",
+      "op": "resolve",
+      "input": {
+        "source": "The mitochondrion is the site of aerobic respiration. It has two membranes.",
+        "targets": [
+          {
+            "quote": "chloroplast"
+          },
+          {
+            "quote": "  "
+          }
+        ]
+      },
+      "expected": {
+        "content_hash": "6cf7e97dcc071f694945e1e75e5722ea5bf266d462402de71dbcccd2c9b8bb23",
+        "anchors": [],
+        "dropped": [
+          {
+            "target": 0,
+            "reason": "not_found"
+          },
+          {
+            "target": 1,
+            "reason": "empty_quote"
+          }
+        ]
+      },
+      "note": "Each dropped target carries one reason."
+    },
+    {
+      "id": "resolve-overlap",
+      "op": "resolve",
+      "input": {
+        "source": "The mitochondrion is the site of aerobic respiration. It has two membranes.",
+        "targets": [
+          {
+            "quote": "site of aerobic respiration"
+          },
+          {
+            "quote": "aerobic respiration"
+          },
+          {
+            "quote": "two membranes"
+          }
+        ]
+      },
+      "expected": {
+        "content_hash": "6cf7e97dcc071f694945e1e75e5722ea5bf266d462402de71dbcccd2c9b8bb23",
+        "anchors": [
+          {
+            "target": 0,
+            "start": 25,
+            "end": 52,
+            "slice": "site of aerobic respiration",
+            "matched_folded": false
+          },
+          {
+            "target": 2,
+            "start": 61,
+            "end": 74,
+            "slice": "two membranes",
+            "matched_folded": false
+          }
+        ],
+        "dropped": [
+          {
+            "target": 1,
+            "reason": "overlaps_earlier"
+          }
+        ]
+      },
+      "note": "The second quote lies inside the first; the third is still accepted."
+    },
+    {
+      "id": "resolve-crosses-paragraph",
+      "op": "resolve",
+      "input": {
+        "source": "Cells need energy.\n\nThey get it from food.",
+        "targets": [
+          {
+            "quote": "energy. They get it"
+          }
+        ]
+      },
+      "expected": {
+        "content_hash": "c1c88ae7787cd87636141dd2409d12466ef4728c1d76ce5653ec0ef25a539a4b",
+        "anchors": [],
+        "dropped": [
+          {
+            "target": 0,
+            "reason": "crosses_paragraph"
+          }
+        ]
+      },
+      "note": "The folded match spans a blank line."
+    },
+    {
+      "id": "resolve-single-line-break-allowed",
+      "op": "resolve",
+      "input": {
+        "source": "First line ends here\nand the second line continues.",
+        "targets": [
+          {
+            "quote": "ends here and the second"
+          }
+        ]
+      },
+      "expected": {
+        "content_hash": "d2a56ce715bcd4cd89bbfe210c0326bd85ea5cbfabc8516921702d3f5f1409de",
+        "anchors": [
+          {
+            "target": 0,
+            "start": 11,
+            "end": 35,
+            "slice": "ends here\nand the second",
+            "matched_folded": true
+          }
+        ],
+        "dropped": []
+      },
+      "note": "One line break is not a paragraph break."
+    },
+    {
+      "id": "resolve-no-words",
+      "op": "resolve",
+      "input": {
+        "source": "Wait... what?",
+        "targets": [
+          {
+            "quote": "..."
+          }
+        ]
+      },
+      "expected": {
+        "content_hash": "11722757009524b4557cc6be74a1e0dcdc00805261502cf8caa31212067d387e",
+        "anchors": [],
+        "dropped": [
+          {
+            "target": 0,
+            "reason": "no_words"
+          }
+        ]
+      },
+      "note": "A span of punctuation only."
+    },
+    {
+      "id": "resolve-too-many-words",
+      "op": "resolve",
+      "input": {
+        "source": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen",
+        "targets": [
+          {
+            "quote": "one two three four five six seven eight nine ten eleven twelve thirteen"
+          },
+          {
+            "quote": "one two three four five six seven eight nine ten eleven twelve"
+          }
+        ]
+      },
+      "expected": {
+        "content_hash": "5dc2269a1bdad6a67232227b1107edf5902c709f4dba77e0b80db5b6994152b0",
+        "anchors": [
+          {
+            "target": 1,
+            "start": 0,
+            "end": 62,
+            "slice": "one two three four five six seven eight nine ten eleven twelve",
+            "matched_folded": false
+          }
+        ],
+        "dropped": [
+          {
+            "target": 0,
+            "reason": "too_many_words"
+          }
+        ]
+      },
+      "note": "Thirteen words is over the default of twelve; twelve is allowed."
+    },
+    {
+      "id": "resolve-word-limit-override",
+      "op": "resolve",
+      "input": {
+        "source": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen",
+        "targets": [
+          {
+            "quote": "one two three"
+          },
+          {
+            "quote": "four five"
+          }
+        ],
+        "limits": {
+          "max_words": 2,
+          "max_targets": 8
+        }
+      },
+      "expected": {
+        "content_hash": "5dc2269a1bdad6a67232227b1107edf5902c709f4dba77e0b80db5b6994152b0",
+        "anchors": [
+          {
+            "target": 1,
+            "start": 14,
+            "end": 23,
+            "slice": "four five",
+            "matched_folded": false
+          }
+        ],
+        "dropped": [
+          {
+            "target": 0,
+            "reason": "too_many_words"
+          }
+        ]
+      },
+      "note": "The caller sets max_words to 2."
+    },
+    {
+      "id": "resolve-target-limit",
+      "op": "resolve",
+      "input": {
+        "source": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen",
+        "targets": [
+          {
+            "quote": "one"
+          },
+          {
+            "quote": "two"
+          },
+          {
+            "quote": "three"
+          }
+        ],
+        "limits": {
+          "max_words": 12,
+          "max_targets": 2
+        }
+      },
+      "expected": {
+        "content_hash": "5dc2269a1bdad6a67232227b1107edf5902c709f4dba77e0b80db5b6994152b0",
+        "anchors": [
+          {
+            "target": 0,
+            "start": 0,
+            "end": 3,
+            "slice": "one",
+            "matched_folded": false
+          },
+          {
+            "target": 1,
+            "start": 4,
+            "end": 7,
+            "slice": "two",
+            "matched_folded": false
+          }
+        ],
+        "dropped": [
+          {
+            "target": 2,
+            "reason": "over_target_limit"
+          }
+        ]
+      },
+      "note": "The caller sets max_targets to 2; the third target is dropped before it is looked up."
+    },
+    {
+      "id": "resolve-limit-counts-accepted-only",
+      "op": "resolve",
+      "input": {
+        "source": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen",
+        "targets": [
+          {
+            "quote": "zero"
+          },
+          {
+            "quote": "one"
+          },
+          {
+            "quote": "two"
+          },
+          {
+            "quote": "three"
+          }
+        ],
+        "limits": {
+          "max_words": 12,
+          "max_targets": 2
+        }
+      },
+      "expected": {
+        "content_hash": "5dc2269a1bdad6a67232227b1107edf5902c709f4dba77e0b80db5b6994152b0",
+        "anchors": [
+          {
+            "target": 1,
+            "start": 0,
+            "end": 3,
+            "slice": "one",
+            "matched_folded": false
+          },
+          {
+            "target": 2,
+            "start": 4,
+            "end": 7,
+            "slice": "two",
+            "matched_folded": false
+          }
+        ],
+        "dropped": [
+          {
+            "target": 0,
+            "reason": "not_found"
+          },
+          {
+            "target": 3,
+            "reason": "over_target_limit"
+          }
+        ]
+      },
+      "note": "A dropped target does not use up the limit."
+    },
+    {
+      "id": "resolve-folded-anchor-astral",
+      "op": "resolve",
+      "input": {
+        "source": "🔬 Note — “heat rises” in air.",
+        "targets": [
+          {
+            "quote": "\"heat rises\""
+          }
+        ]
+      },
+      "expected": {
+        "content_hash": "41c3fff97ee21ddded6e1a6d32e80cbebbdb2f0d02381d2a329a3474e7081148",
+        "anchors": [
+          {
+            "target": 0,
+            "start": 9,
+            "end": 21,
+            "slice": "“heat rises”",
+            "matched_folded": true
+          }
+        ],
+        "dropped": []
+      },
+      "note": "A folded match after an emoji: offsets are code points and the slice keeps the curly quotes."
+    },
+    {
+      "id": "resolve-empty-source",
+      "op": "resolve",
+      "input": {
+        "source": "",
+        "targets": [
+          {
+            "quote": "anything"
+          }
+        ]
+      },
+      "expected": {
+        "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "anchors": [],
+        "dropped": [
+          {
+            "target": 0,
+            "reason": "not_found"
+          }
+        ]
+      },
+      "note": "The hash of the empty string is still reported."
+    },
+    {
+      "id": "resolve-quote-folds-to-nothing",
+      "op": "resolve",
+      "input": {
+        "source": "a​b",
+        "targets": [
+          {
+            "quote": "​"
+          }
+        ]
+      },
+      "expected": {
+        "content_hash": "8df62aef5f92e4c30c0c938497f55f60078c361a476e7e0448485194ad79f884",
+        "anchors": [],
+        "dropped": [
+          {
+            "target": 0,
+            "reason": "empty_quote"
+          }
+        ]
+      },
+      "note": "A quote of deleted characters only is treated as empty."
+    },
+    {
+      "id": "resolve-blank-line-holding-no-break-space",
+      "op": "resolve",
+      "input": {
+        "source": "alpha\n \nbeta",
+        "targets": [
+          {
+            "quote": "alpha beta"
+          }
+        ]
+      },
+      "expected": {
+        "content_hash": "a05474f28098bba96efb830b194cc837941a2e38055e3f0baa3be9e2bd55b02b",
+        "anchors": [],
+        "dropped": [
+          {
+            "target": 0,
+            "reason": "crosses_paragraph"
+          }
+        ]
+      },
+      "note": "A line that holds only a no-break space is blank."
+    },
+    {
+      "id": "resolve-blank-line-holding-zero-width-space",
+      "op": "resolve",
+      "input": {
+        "source": "alpha\n​\nbeta",
+        "targets": [
+          {
+            "quote": "alpha beta"
+          }
+        ]
+      },
+      "expected": {
+        "content_hash": "eb3d940b4ffdbb27d47c6a126be7f9d82baaf589880ef576acaba29aa30d2bfb",
+        "anchors": [],
+        "dropped": [
+          {
+            "target": 0,
+            "reason": "crosses_paragraph"
+          }
+        ]
+      },
+      "note": "A line that holds only a zero-width space is blank."
+    }
+  ]
+}
