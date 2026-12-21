@@ -164,11 +164,12 @@ type Valued = { name: string | undefined; signed: boolean; value: Rational };
 function readAssignment(piece: string): Assignment {
   const parts = piece.split("=").map((part) => part.trim());
   if (parts.length > 2) throw new Skip("unreadable");
-  const text = parts.at(-1) ?? "";
+  const written = parts.at(-1) ?? "";
+  const signed = written.startsWith("±");
+  const value = signed ? written.slice(1).trim() : written;
   const name = parts.length === 2 ? parts[0] : undefined;
-  if (text === "" || (name !== undefined && !/^[a-z]$/.test(name))) throw new Skip("unreadable");
-  const signed = text.startsWith("±");
-  return { name, signed, value: signed ? text.slice(1) : text };
+  if (value === "" || (name !== undefined && !/^[a-z]$/.test(name))) throw new Skip("unreadable");
+  return { name, signed, value };
 }
 
 /**

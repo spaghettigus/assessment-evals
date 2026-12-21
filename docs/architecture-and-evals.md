@@ -55,9 +55,10 @@ closing balance cannot differ from what the ledger records.
 
 ### Durable jobs
 
-The work runs on a queue, and its state lives in the database. A sweep finds jobs whose worker
-has died and either resumes or fails them, and every write it makes is conditional on the job still being
-unfinished, so a worker that finishes late is not overwritten.
+The work runs on a queue, and its state lives in the database. The queue delivers a job again
+when its worker dies. If no worker ever finishes it, a sweep marks the job failed, and the teacher sees an error
+and can retry instead of watching a spinner. The sweep's write is conditional on the job still being unfinished,
+so a worker that finishes late is not overwritten.
 
 ### Streaming
 
@@ -78,7 +79,8 @@ nothing, whereas waiting on a broken service wastes their time.
 Code checks what code can check. A quotation must be found in its source. A computed question whose answer key is
 decisively wrong is dropped before the teacher sees the draft, and one the checker cannot read is left for the
 teacher and is not marked wrong. Multiple-choice items are screened for known structural flaws. A reference the
-model proposes is verified before a teacher can save it to their library.
+model proposes is looked up in a public registry, or its page is fetched, and the teacher is told whether it was
+confirmed, whether only a near match was found, or that nothing was.
 
 ### Commit
 

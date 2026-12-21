@@ -1604,6 +1604,34 @@
       "note": "Each side is within the term limit (120 and 10). Their difference has 130 terms, and it is a value like any other."
     },
     {
+      "id": "solution-right-side-parsed-before-left-is-evaluated",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "1/0 = x +",
+        "option": "x = 1"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "The left side divides by zero and the right side does not parse. Parsing comes first, so the right side decides."
+    },
+    {
+      "id": "solution-empty-right-side-decides-before-degree",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x^17 = ",
+        "option": "x = 1"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "The left side is over the degree limit and the right side is empty. Parsing comes first, so the empty side decides."
+    },
+    {
       "id": "solution-trailing-comma",
       "op": "check",
       "input": {
@@ -1630,6 +1658,20 @@
         "reason": "unreadable"
       },
       "note": "The shape of an assignment is checked before its value is read."
+    },
+    {
+      "id": "solution-empty-value-decides-before-any-value-is-read",
+      "op": "check",
+      "input": {
+        "relation": "solution",
+        "given": "x^2 = 9",
+        "option": "x = 1/0 or x = ±"
+      },
+      "expected": {
+        "status": "skipped",
+        "reason": "unreadable"
+      },
+      "note": "The second value is empty, which is found while the option is split. That comes before the first value is evaluated."
     },
     {
       "id": "solution-equation-without-variables",

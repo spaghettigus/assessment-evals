@@ -1,8 +1,26 @@
 # assessment-evals
 
+[![ci](https://github.com/spaghettigus/assessment-evals/actions/workflows/ci.yml/badge.svg)](https://github.com/spaghettigus/assessment-evals/actions/workflows/ci.yml)
+
 Clean-room illustration simplified from a production system I built solo.
 
 Dillon Augustus Simmons, Ed.D.
+
+Where to start:
+
+1. [How the production system works and is tested](docs/architecture-and-evals.md), with no code.
+2. [A sample evaluation report](python/examples/report.md), written by the harness here.
+3. [The specs](spec/README.md) and their [test vectors](spec/test-vectors), which every language must pass.
+
+```mermaid
+flowchart LR
+    M[Model output] --> K[math_verify: is the key right?]
+    M --> G[grounding: is the quotation real?]
+    K & G --> H[harness: repeated runs, failures by class]
+    J[Judge model] -->|a rate, never a failure| H
+    H --> S[stats: did the change help?]
+    S --> R[Report: fit to release or not]
+```
 
 This repository holds three deterministic checks for assessment content written by a language model, and a small
 evaluation harness that uses them. Each check is specified once in [`spec/`](spec/README.md) and implemented in
@@ -98,12 +116,17 @@ modules because they are small and pure, and I would not structure an applicatio
 
 The vectors alone were not enough. All four implementations passed all 157 of the first set, and a review that
 then ran the same probe inputs through each found more than a dozen kinds of input on which they still disagreed,
-among them a factored answer that one language verified, one rejected and one skipped. Each disagreement was
-settled in the spec and became a vector, and a second, wider run found a handful more, nearly all at limit values
-nobody would choose. There are now 223 vectors. On the 692 probe inputs of those two runs the implementations now
-differ on ten, all of them letters added in Unicode 17 that two of the four language runtimes do not yet class as
-letters, which the grounding spec names as a known difference. That shows agreement on those inputs, and it does
-not show agreement everywhere.
+among them a factored answer that one language verified, one rejected and one skipped. Each was settled in the
+spec and became a vector.
+
+That review is now a test. [`just differential`](differential/README.md) generates 10,000 inputs from a seed, runs
+them through every language and fails on any disagreement. While I was building it, it found one more, which 223
+vectors and two reviews had missed: for an equation with a fault on each side, Rust and Python gave a different
+reason from TypeScript, and the spec said TypeScript was right. A review then found a second of the same kind, this
+time in TypeScript, that the generator had not reached, so I extended the generator as well as fixing the code. The
+one difference it permits is in letters added after Unicode 15, which the language runtimes do not all class as
+letters yet and which the grounding spec names. Agreement shows that the implementations read the spec the same way
+on those inputs. It does not show that they read it correctly.
 
 Text offsets are Unicode code points. Dart and JavaScript index strings by UTF-16 code unit, Rust by byte and
 Python by code point, so a span computed in one language is wrong in another unless the unit is fixed. The vectors

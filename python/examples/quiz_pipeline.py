@@ -480,6 +480,23 @@ def _kappa(value: float | None) -> str:
 # --- The report -----------------------------------------------------------------------------
 
 
+def failures_section() -> str:
+    """What each scripted failure stands for, so that the counts below can be read."""
+    rows = [
+        ["Wrong option marked correct", "The model miscalculates", "Repeat fails"],
+        ["Wrong option listed twice", "Careless question writing", "Counted as a rate"],
+        ["Long-winded question", "Careless question writing", "Counted as a rate"],
+        ["A quotation with one word changed", "The model misquotes its source", "Repeat fails"],
+        ["Reply stopped at the output limit", "The answer arrives cut short", "Repeat fails"],
+        ["Timeout", "The provider hangs once", "Tried again"],
+        ["Two refusals in a row", "The provider throttles", "Repeat is inconclusive"],
+        ["Judge that favours slot A", "A judge model's position bias", "Pair becomes a tie"],
+    ]
+    return "## What is scripted\n\n" + table(
+        ["Scripted failure", "What it stands for", "What the harness does"], rows, "lll"
+    )
+
+
 def build_report() -> str:
     baseline = run_arm(BASELINE)
     candidate, fixture = record_candidate()
@@ -489,6 +506,7 @@ def build_report() -> str:
         title,
         "Every model, judge and grader in this report is a scripted function, and the run is "
         "offline.",
+        failures_section(),
         body,
         "## Model calls\n\n"
         f"The candidate run made {len(candidate.attempts)} attempts and {calls} model calls. An "

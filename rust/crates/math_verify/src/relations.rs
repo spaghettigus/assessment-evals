@@ -296,8 +296,9 @@ fn solution(given: &str, option: &str, limits: &Limits) -> Result<Judgement, Rea
     else {
         return Err(Reason::NotAnEquation);
     };
-    let left = parse::parse(left, limits)?.evaluate(limits)?;
-    let right = parse::parse(right, limits)?.evaluate(limits)?;
+    // Both sides are parsed before either is evaluated, because a parsing fault decides first.
+    let (left, right) = (parse::parse(left, limits)?, parse::parse(right, limits)?);
+    let (left, right) = (left.evaluate(limits)?, right.evaluate(limits)?);
     // The difference is a value like any other, so a failure here is a failure to read `given`.
     let difference = left.sub(&right).checked(limits)?;
     let needed = difference.variables();
