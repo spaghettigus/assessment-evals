@@ -1,0 +1,18 @@
+[package]
+name = "grounding"
+description = "Resolve a quotation to an exact span of a source text."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sha2 = "0.10"
+unicode-general-category = "1"
+
+[dev-dependencies]
+proptest = "1"
+serde_json = "1"
+
+[lints]
+workspace = true
