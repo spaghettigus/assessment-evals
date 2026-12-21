@@ -1,0 +1,163 @@
+# ed-eval-verify
+
+Clean-room illustration simplified from a production system I built solo.
+
+Dillon Augustus Simmons, Ed.D.
+
+This repository holds three deterministic checks for assessment content written by a language model, and a small
+evaluation harness that uses them. Each check is specified once in [`spec/`](spec/README.md) and implemented in
+more than one language, and every implementation must pass the same test vectors. The production system is [RPGLMS](https://rpglms.com), and it is described,
+without its code, in [`docs/architecture-and-evals.md`](docs/architecture-and-evals.md).
+
+| Module | What it decides | Rust | Python | TypeScript | Dart |
+|---|---|:-:|:-:|:-:|:-:|
+| [`math_verify`](spec/math_verify.md) | Whether the option marked correct in a computed question is correct, and whether any other option also is | ✓ | ✓ | ✓ | |
+| [`grounding`](spec/grounding.md) | Whether a quotation is really in its source, and exactly where | ✓ | ✓ | ✓ | ✓ |
+| [`stats`](spec/stats.md) | Whether a change made evaluation results better, worse, or not measurably different | | ✓ | ✓ | ✓ |
+
+The [`harness`](spec/harness.md) is Python only. It runs scenarios several times, records and replays model calls,
+and keeps a judge model's opinion as a rate, apart from the checks that can fail a run. It also compares two
+candidates blind with each pair judged in both orders (Zheng et al., 2023), measures how far two graders agree,
+and decides whether a run is fit to gate a release. Its example writes [this report](python/examples/report.md), in which every
+model and judge is a scripted function, so the figures show the harness and say nothing about any real model.
+
+The two gaps in the table are deliberate. Dart is the language of the production system, and it carries the two modules
+closest to that code. A fourth copy of the expression parser in Dart, or of four short formulas in Rust, would add
+length and show nothing the other implementations do not.
+
+One vector from [`spec/test-vectors/math_verify.json`](spec/test-vectors/math_verify.json) shows the kind of
+decision being made. The question asks for 3/4 + 1/8, and the model has written the same number twice:
+
+```json
+{
+  "id": "claim-second-correct",
+  "op": "verify_claim",
+  "input": { "relation": "value", "given": "3/4 + 1/8", "options": ["7/8", "0.875", "1/3"], "key": 0 },
+  "expected": { "status": "rejected", "reason": "second_correct_option" }
+}
+```
+
+## The Problem
+
+A model that writes quiz questions and reading material for students makes three mistakes that a second model is
+poorly placed to catch. It marks the wrong option correct in a computed question, or writes a second option that is
+also correct. It attributes a quotation to a source passage that does not contain it. And when a prompt is changed,
+the three to ten evaluation runs a team can afford before and after are too few to separate an improvement from
+noise unless the comparison is made carefully.
+
+A student who meets a question with a wrong key is taught the wrong thing, and a teacher who finds one has reason
+to distrust the rest of the generated unit. Each of the three mistakes has an exact answer that needs no model.
+Arithmetic on fractions and polynomials settles the first, a strict string comparison settles the second, and an
+interval on the difference between two pass rates (Newcombe, 1998) settles the third.
+
+## Why Each Module Exists
+
+The production system generates lessons, readings and quizzes for teachers, and its output stays a draft until a
+teacher commits it.
+
+The statistics module answers a failure I can put a number on. The evaluation harness compared a candidate's pass rate with the
+baseline's Wilson interval (Wilson, 1927) as though the candidate's rate were exact. Enumerating every outcome
+shows the cost. With a true pass rate of 90% on both sides and nothing changed, 20 baseline runs against 3
+candidate runs were reported as an improvement 64% of the time, because three passes out of three is the most
+likely candidate result and it lies above the interval of any baseline that failed at least once. The rule now
+used puts an interval on the difference itself and reports "too few runs" when the interval includes zero and a
+side is short.
+
+| Baseline runs / candidate runs | Old rule: false "better" | Old rule: false "worse" | New rule: false "better" | New rule: false "worse" |
+|---|--:|--:|--:|--:|
+| 3 / 3 | 19.8% | 2.1% | 0.1% | 0.1% |
+| 10 / 10 | 25.5% | 2.5% | 0.5% | 0.5% |
+| 20 / 3 | 64.0% | 19.2% | 0.0% | 5.4% |
+| 20 / 5 | 51.9% | 11.2% | 0.0% | 3.6% |
+
+These figures are computed by enumeration and not measured, and `python/tests/test_false_flags.py` reproduces
+them. The new rule is not free. With three runs a side it detects a real drop from 90% to 50% only 9% of the time,
+which is why it says "too few runs" in that case instead of "no difference".
+
+The other two modules are design decisions and answer no single incident. A quotation that has passed through a model returns with its words
+intact and its typography changed: straight quotes for curly ones, a hyphen for an em dash, one space where the
+source breaks a line. An exact comparison rejects those, and a fuzzy one accepts quotations the source never
+contained. For answer keys, a second model can only add another opinion, so the key is checked by computation.
+
+## Design & Tradeoffs
+
+```mermaid
+flowchart LR
+    S[spec/*.md] --> V[spec/test-vectors/*.json]
+    V --> R[rust]
+    V --> P[python]
+    V --> T[typescript]
+    V --> D[dart]
+    R & P & T & D --> G{CI: every vector passes in every language}
+```
+
+Every implementation is checked against the shared vectors, and none is checked against another implementation.
+A behaviour is added by writing it into the spec and the vectors first, and each language then has to pass. The
+cost is that one change touches the spec, the vectors and up to four implementations. I accept it for these
+modules because they are small and pure, and I would not structure an application this way.
+
+The vectors alone were not enough. All four implementations passed all 157 of the first set, and a review that
+then ran the same probe inputs through each found more than a dozen kinds of input on which they still disagreed,
+among them a factored answer that one language verified, one rejected and one skipped. Each disagreement was
+settled in the spec and became a vector, and a second, wider run found a handful more, nearly all at limit values
+nobody would choose. There are now 223 vectors. On the 692 probe inputs of those two runs the implementations now
+differ on ten, all of them letters added in Unicode 17 that two of the four language runtimes do not yet class as
+letters, which the grounding spec names as a known difference. That shows agreement on those inputs, and it does
+not show agreement everywhere.
+
+Text offsets are Unicode code points. Dart and JavaScript index strings by UTF-16 code unit, Rust by byte and
+Python by code point, so a span computed in one language is wrong in another unless the unit is fixed. The vectors
+include text with emoji before the span, which is where a UTF-16 implementation goes wrong.
+
+A string the math checker cannot read is skipped and never marked wrong. Words, units, roots and anything over a
+size limit produce `skipped` with a reason, and the question goes to a person. This keeps the checker small enough
+to audit, and it means a `rejected` verdict can be acted on without a person confirming it. The price is coverage:
+a question about square roots is not checked at all.
+
+Grounding tolerates typography and nothing else. It does not fold case, normalise Unicode or match approximately,
+so a quotation with one changed letter is reported as not found. That is the intended behaviour for evidence shown
+to students, and it would be the wrong choice for a search feature.
+
+Functions return `skipped`, `invalid` and each drop reason as ordinary values with a reason attached, so a caller
+can count them and report what was kept. An exception means the caller made a mistake, such as a missing field.
+
+Every size limit is a parameter with a round default. The inputs are model output, and a short string such as
+`(x+y+z)^9999` asks for a very large computation.
+
+## Run the Tests Locally
+
+No API key or network service is used. With [mise](https://mise.jdx.dev) installed:
+
+```sh
+mise install     # fetches the pinned toolchains listed in mise.toml
+just verify      # format check, lint and tests for every language
+```
+
+One language at a time: `just rust`, `just python`, `just typescript`, `just dart`. `just demo` prints the
+harness's example report. Each language's directory has a short README with its own commands for anyone not using
+mise or just.
+
+## What Is Intentionally Simplified / Out of Scope
+
+Nothing here is copied from the production code. The modules were rewritten from a description of their behaviour,
+with neutral sample data, and they leave out everything that is specific to the product: prompts, the content
+model, the rules for how lessons are structured, and the thresholds tuned against production data.
+
+The production versions do more. The production grounding check also strips Markdown and handles source documents
+extracted from PDF. The production evaluation harness calls real models, accounts for their cost and keeps its
+runs, and the harness here does none of those. Each spec ends with its own list of what it does not attempt.
+
+The statistics assume independent runs. Runs of one scenario that share a provider outage are not independent, and
+the module does not detect that.
+
+## References
+
+Newcombe, R. G. (1998). Interval estimation for the difference between independent proportions: Comparison of
+eleven methods. *Statistics in Medicine, 17*(8), 873–890.
+
+Zheng, L., Chiang, W.-L., Sheng, Y., Zhuang, S., Wu, Z., Zhuang, Y., Lin, Z., Li, Z., Li, D., Xing, E. P., Zhang,
+H., Gonzalez, J. E., & Stoica, I. (2023). Judging LLM-as-a-judge with MT-Bench and Chatbot Arena. *Advances in
+Neural Information Processing Systems, 36*.
+
+Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the
+American Statistical Association, 22*(158), 209–212.
