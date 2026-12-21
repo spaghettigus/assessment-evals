@@ -59,7 +59,7 @@ An earlier step always decides before a later one. When a string has two faults 
 may be reported, and the vectors use no such string. The status never depends on that choice.
 
 Step 3 counts letters as written, so `x - x` has one variable for this purpose. For the `solution` relation
-`given` is the whole equation, and both of its sides count together.
+`given` is the whole equation, both of its sides count together, and both are parsed before either is evaluated.
 
 ## Limits
 

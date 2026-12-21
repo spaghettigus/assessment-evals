@@ -199,8 +199,9 @@ def _solution(given: str, option: str, limits: Limits) -> Outcome:
     if given.count("=") != 1:
         raise Skip(Reason.NOT_AN_EQUATION)
     arithmetic = Arithmetic(limits)
-    left, right = (evaluate(parse(side, limits), arithmetic) for side in given.split("="))
-    equation = arithmetic.sub(left, right)
+    # Both sides are parsed before either is evaluated, because a parsing fault decides first.
+    left, right = [parse(side, limits) for side in given.split("=")]
+    equation = arithmetic.sub(evaluate(left, arithmetic), evaluate(right, arithmetic))
 
     # Step 1 measures the option as written, and reads what remains after the separators go.
     check_length(option, limits)
