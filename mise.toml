@@ -1,0 +1,9 @@
+# Toolchain versions for local work and CI. `mise install` fetches all of them.
+[tools]
+rust = "1.100"
+python = "3.14"
+uv = "0.14"
+node = "26"
+pnpm = "12"
+dart = "3.14"
+just = "1"

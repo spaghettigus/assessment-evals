@@ -1,0 +1,118 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Weekly, so a dependency or toolchain change that breaks the build is seen
+  # within days even when nobody is pushing.
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Decides which language jobs a push or pull request needs. A change under
+  # spec/ runs every language, because the vectors are the shared contract.
+  # Scheduled and manual runs skip the filter and run everything.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+      python: ${{ steps.filter.outputs.python }}
+      typescript: ${{ steps.filter.outputs.typescript }}
+      dart: ${{ steps.filter.outputs.dart }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: filter
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            shared: &shared
+              - 'spec/**'
+              - 'justfile'
+              - 'mise.toml'
+              - '.github/workflows/ci.yml'
+            rust:
+              - *shared
+              - 'rust/**'
+            python:
+              - *shared
+              - 'python/**'
+            typescript:
+              - *shared
+              - 'typescript/**'
+            dart:
+              - *shared
+              - 'dart/**'
+
+  vectors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 spec/check_vectors.py
+
+  rust:
+    needs: changes
+    if: needs.changes.outputs.rust != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: just rust
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - run: just rust
+
+  python:
+    needs: changes
+    if: needs.changes.outputs.python != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: just python uv
+      - run: just python
+
+  typescript:
+    needs: changes
+    if: needs.changes.outputs.typescript != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: just node pnpm
+      - run: just typescript
+
+  dart:
+    needs: changes
+    if: needs.changes.outputs.dart != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+        with:
+          install_args: just dart
+      - run: just dart
+
+  # The one check a branch rule needs to require. A language job that the
+  # filter skipped counts as passed; a failed or cancelled one does not.
+  ci:
+    if: always()
+    needs: [vectors, rust, python, typescript, dart]
+    runs-on: ubuntu-latest
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+      - run: echo "all required jobs passed or were not needed"

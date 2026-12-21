@@ -1,0 +1,22 @@
+# Rust
+rust/target/
+
+# Python
+python/.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+
+# TypeScript
+typescript/node_modules/
+typescript/dist/
+
+# Dart
+dart/.dart_tool/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
