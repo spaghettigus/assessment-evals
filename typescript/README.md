@@ -1,4 +1,4 @@
-# ed-eval-verify, TypeScript
+# assessment-evals, TypeScript
 
 This is the TypeScript implementation of three modules from the specs in `../spec`: `math_verify`
 (exact answer-key checks), `grounding` (quotation spans in a source text) and `stats` (small-sample

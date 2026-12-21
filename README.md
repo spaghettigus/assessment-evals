@@ -1,4 +1,4 @@
-# ed-eval-verify
+# assessment-evals
 
 Clean-room illustration simplified from a production system I built solo.
 
