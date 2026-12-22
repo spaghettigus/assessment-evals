@@ -69,7 +69,7 @@ class GateVerdict:
 
 
 def classify(error: BaseException) -> FailureClass:
-    """Rules are tried in order and the last is the default: a failure nobody recognises is the
+    """Rules are tried in order and the last is the default: a failure nobody recognizes is the
     pipeline's until it is shown to be something else."""
     if isinstance(error, TimeoutError | ConnectionError | PermissionError):
         return FailureClass.ENVIRONMENT

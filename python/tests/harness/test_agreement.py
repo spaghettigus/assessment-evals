@@ -16,7 +16,7 @@ from ed_eval.harness import (
     agreement,
     collapsed,
     disagreements,
-    finalise,
+    finalize,
     join,
 )
 
@@ -141,7 +141,7 @@ class TestCollapsed:
             collapsed(self.joined, {"usable": ["good", "weak"]})
 
 
-class TestFinalise:
+class TestFinalize:
     joined = join(
         grades(("1", "good"), ("2", "weak"), ("3", "bad")),
         grades(("1", "good"), ("2", "good"), ("3", "weak")),
@@ -153,10 +153,10 @@ class TestFinalise:
     def test_everything_agreed_needs_no_adjudication(self) -> None:
         same = join(grades(("a", "good")), grades(("a", "good")))
         assert disagreements(same) == ()
-        assert finalise(same, {}).grades == (Final("a", "good", Source.AGREED),)
+        assert finalize(same, {}).grades == (Final("a", "good", Source.AGREED),)
 
     def test_each_item_has_a_grade_and_a_source(self) -> None:
-        result = finalise(self.joined, {"2": "weak", "3": "bad"})
+        result = finalize(self.joined, {"2": "weak", "3": "bad"})
         assert result.grades == (
             Final("1", "good", Source.AGREED),
             Final("2", "weak", Source.ADJUDICATED),
@@ -165,31 +165,31 @@ class TestFinalise:
         assert result.pending == ()
 
     def test_the_adjudicator_may_choose_a_third_grade(self) -> None:
-        assert finalise(self.joined, {"2": "bad", "3": "good"}).grades[1] == Final(
+        assert finalize(self.joined, {"2": "bad", "3": "good"}).grades[1] == Final(
             "2", "bad", Source.ADJUDICATED
         )
 
     def test_a_disagreement_without_an_adjudication_raises(self) -> None:
         with pytest.raises(GradeSetError, match="'3'"):
-            finalise(self.joined, {"2": "weak"})
+            finalize(self.joined, {"2": "weak"})
 
     def test_partial_leaves_those_items_pending_and_out_of_the_grades(self) -> None:
-        result = finalise(self.joined, {"2": "weak"}, partial=True)
+        result = finalize(self.joined, {"2": "weak"}, partial=True)
         assert [f.item for f in result.grades] == ["1", "2"]
         assert result.pending == ("3",)
 
     def test_partial_with_nothing_adjudicated(self) -> None:
-        result = finalise(self.joined, {}, partial=True)
+        result = finalize(self.joined, {}, partial=True)
         assert [f.item for f in result.grades] == ["1"]
         assert result.pending == ("2", "3")
 
     def test_an_adjudication_for_an_item_the_graders_agreed_on_raises(self) -> None:
         with pytest.raises(GradeSetError, match="agreed"):
-            finalise(self.joined, {"1": "bad", "2": "weak", "3": "bad"})
+            finalize(self.joined, {"1": "bad", "2": "weak", "3": "bad"})
 
     def test_an_adjudication_for_an_unknown_item_raises_even_when_partial(self) -> None:
         with pytest.raises(GradeSetError, match="unknown"):
-            finalise(self.joined, {"9": "bad"}, partial=True)
+            finalize(self.joined, {"9": "bad"}, partial=True)
 
 
 _ITEMS = st.lists(
@@ -230,10 +230,10 @@ def test_merging_categories_never_lowers_raw_agreement(pairs: list[tuple[str, st
 
 
 @given(_ITEMS)
-def test_finalise_keeps_every_item_once_when_the_third_grader_settles_all(
+def test_finalize_keeps_every_item_once_when_the_third_grader_settles_all(
     pairs: list[tuple[str, str]],
 ) -> None:
     joined = build(pairs)
-    settled = finalise(joined, {d.item: "weak" for d in disagreements(joined)})
+    settled = finalize(joined, {d.item: "weak" for d in disagreements(joined)})
     assert [f.item for f in settled.grades] == [j.item for j in joined]
     assert sum(f.source is Source.ADJUDICATED for f in settled.grades) == len(disagreements(joined))

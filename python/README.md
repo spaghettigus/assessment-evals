@@ -21,7 +21,7 @@ request to a response, both JSON objects.
 | Module | What it does |
 |---|---|
 | `item_flaws` | Reports structural flaws in a multiple-choice item. |
-| `replay` | Normalises volatile values, records model calls, and replays them in `exact` or `structural` mode. |
+| `replay` | Normalizes volatile values, records model calls, and replays them in `exact` or `structural` mode. |
 | `soft_check` | Counts met, missed and skipped observations, with a miss rate that leaves out skipped ones. |
 | `pairwise` | Builds blind judge requests in both orders and counts a win only when both orders agree. |
 | `agreement` | Joins two grade sets, computes Cohen's kappa, and settles disagreements by adjudication. |

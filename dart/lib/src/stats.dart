@@ -48,12 +48,12 @@ WilsonResult wilson({required int successes, required int trials}) {
   final p = successes / n;
   final z2 = _z * _z;
   final denominator = 1 + z2 / n;
-  final centre = (p + z2 / (2 * n)) / denominator;
+  final center = (p + z2 / (2 * n)) / denominator;
   final half = _z * math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / denominator;
   // The ends are pinned because rounding can leave 1e-17 where the interval
   // is exactly 0 or 1.
-  final low = successes == 0 ? 0.0 : math.max(0.0, centre - half);
-  final high = successes == trials ? 1.0 : math.min(1.0, centre + half);
+  final low = successes == 0 ? 0.0 : math.max(0.0, center - half);
+  final high = successes == trials ? 1.0 : math.min(1.0, center + half);
   return WilsonInterval(Interval(low, high));
 }
 

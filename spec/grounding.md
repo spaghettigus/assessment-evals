@@ -31,7 +31,7 @@ Whitespace is U+0009, U+000A, U+000D, U+0020, U+00A0, U+2002 to U+200A, U+202F a
 between two whitespace characters does not split the run and belongs to it. A deleted character before the first
 or after the last whitespace character of a run does not belong to it.
 
-Folding does not change case and does not apply Unicode normalisation.
+Folding does not change case and does not apply Unicode normalization.
 
 ## Matching
 
@@ -126,6 +126,6 @@ hash with its anchors and discards them when the source's hash changes.
 
 ## Out of scope
 
-Case-insensitive matching, Unicode normalisation (a precomposed and a decomposed `é` do not match), stemming,
+Case-insensitive matching, Unicode normalization (a precomposed and a decomposed `é` do not match), stemming,
 paraphrase detection, and matching across markup. A quotation that differs from the source by a single letter is
-reported as not found, which is the intended behaviour.
+reported as not found, which is the intended behavior.

@@ -1,4 +1,4 @@
-//! Behaviour the vectors cannot state: caller errors, and inputs sized to break an implementation
+//! Behavior the vectors cannot state: caller errors, and inputs sized to break an implementation
 //! that recurses or computes before it checks.
 
 use math_verify::{

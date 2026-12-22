@@ -9,7 +9,7 @@ See `spec/harness.md`.
 from .agreement import (
     Agreement,
     Final,
-    Finalised,
+    Finalized,
     Grade,
     GradeSetError,
     Joined,
@@ -17,7 +17,7 @@ from .agreement import (
     agreement,
     collapsed,
     disagreements,
-    finalise,
+    finalize,
     join,
 )
 from .gate import (
@@ -62,7 +62,7 @@ from .replay import (
     Replayer,
     Turn,
     UnknownLabel,
-    normalise,
+    normalize,
 )
 from .report import percent, percentile, render, table
 from .runner import Context, Observation, Run, Scenario, run
@@ -78,7 +78,7 @@ __all__ = [
     "Context",
     "FailureClass",
     "Final",
-    "Finalised",
+    "Finalized",
     "Fixture",
     "FixtureExhausted",
     "FixtureMismatch",
@@ -121,10 +121,10 @@ __all__ = [
     "collapsed",
     "disagreements",
     "final_attempts",
-    "finalise",
+    "finalize",
     "join",
     "lint",
-    "normalise",
+    "normalize",
     "note",
     "outcome_of",
     "percent",

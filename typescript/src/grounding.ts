@@ -182,7 +182,7 @@ class Source {
   }
 
   /** The nearest code point from `at` in `step` direction that folding does not delete. */
-  private neighbour(at: number, step: 1 | -1): string | undefined {
+  private neighbor(at: number, step: 1 | -1): string | undefined {
     let i = at;
     while (isDeleted(this.points[i])) i += step;
     return this.points[i];
@@ -198,9 +198,9 @@ class Source {
     if (first === end) return true;
     let last = end - 1;
     while (isDeleted(this.points[last])) last--;
-    if (isWordCharacter(this.points[first]) && isWordCharacter(this.neighbour(first - 1, -1)))
+    if (isWordCharacter(this.points[first]) && isWordCharacter(this.neighbor(first - 1, -1)))
       return false;
-    return !(isWordCharacter(this.points[last]) && isWordCharacter(this.neighbour(last + 1, 1)));
+    return !(isWordCharacter(this.points[last]) && isWordCharacter(this.neighbor(last + 1, 1)));
   }
 
   matches({ exact, folded }: Needle): Match[] {

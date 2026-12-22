@@ -13,7 +13,7 @@ Every model, judge and grader in this report is a scripted function, and the run
 | Reply stopped at the output limit | The answer arrives cut short   | Repeat fails           |
 | Timeout                           | The provider hangs once        | Tried again            |
 | Two refusals in a row             | The provider throttles         | Repeat is inconclusive |
-| Judge that favours slot A         | A judge model's position bias  | Pair becomes a tie     |
+| Judge that favors slot A          | A judge model's position bias  | Pair becomes a tie     |
 
 ## Verdict
 

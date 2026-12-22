@@ -38,7 +38,7 @@ whose options are all long.
 A live model call is recorded once and replayed in tests at no cost. The replay fails when the pipeline would now
 send a different request, which is how a prompt change that nobody intended is caught.
 
-**Normalising.** `normalise(payload)` returns a copy in which volatile values are replaced by placeholders of the
+**Normalizing.** `normalize(payload)` returns a copy in which volatile values are replaced by placeholders of the
 form `<kind:N>`. `N` starts at 0 for each kind and is assigned in depth-first order, object keys in the order they
 appear, and the same value always gets the same placeholder within one payload.
 
@@ -51,9 +51,9 @@ appear, and the same value always gets the same placeholder within one payload.
 | A string under the key `data` in an object that also has the key `mime_type` | `bytes` |
 
 Everything else is left exactly as it is, including a UUID inside a longer string. A string that already has the
-form of a placeholder is left alone, and its number is never given to another value, so normalising twice changes
+form of a placeholder is left alone, and its number is never given to another value, so normalizing twice changes
 nothing and two different values never share a placeholder. The list is short on purpose.
-Every value the normaliser forgives is a value whose change the replay can no longer see.
+Every value the normalizer forgives is a value whose change the replay can no longer see.
 
 **Fixtures.** A fixture is `{ "turns": [ { "label": str, "request": {}, "response": {} } ] }`. `Recorder(model)`
 wraps a model, takes a label with each call, and collects the turns. `Replayer(fixture, mode)` is called with a
@@ -61,11 +61,11 @@ label and a request and returns the recorded response. Turns that share a label 
 
 `mode` has no default, so that a test states how strictly it compares:
 
-- `exact`: the normalised request must equal the normalised recorded request.
+- `exact`: the normalized request must equal the normalized recorded request.
 - `structural`: the two must have the same keys, the same list lengths and the same type at every leaf. Strings
   may differ. Numbers, booleans and nulls must be equal.
 
-Both modes compare after normalising. In `structural` mode a placeholder matches only a placeholder of the same
+Both modes compare after normalizing. In `structural` mode a placeholder matches only a placeholder of the same
 kind, so a seed replaced by arbitrary text is still a mismatch. `exact` distinguishes `1`, `1.0` and `true`. A request that does not match
 leaves the turn unserved, so the next call with a matching request still gets it.
 
@@ -90,14 +90,14 @@ miss.
 
 ## `pairwise`
 
-Two candidate outputs for the same task are shown to a judge, which names the better one. A judge model favours a
-position, and the favoured position differs by model and by task (Zheng et al., 2023). The harness therefore asks
+Two candidate outputs for the same task are shown to a judge, which names the better one. A judge model favors a
+position, and the favored position differs by model and by task (Zheng et al., 2023). The harness therefore asks
 twice, with the candidates swapped, and counts a win only when both orders agree.
 
 `build_pairs(tasks, arm_x, arm_y, seed)` takes a map from task id to the text the judge is shown, and two arms,
 each a name and a map from task id to output. It returns two judge requests for every task that both arms have,
 and lists the tasks that only one arm has, so that none disappears. Each request shows the task and two outputs
-labelled `A` and `B` and nothing that names an arm. A coin flip from the seed decides which arm is `A` in the
+labeled `A` and `B` and nothing that names an arm. A coin flip from the seed decides which arm is `A` in the
 first request, and the second request is its swap. The mapping from label to arm is returned beside the requests
 and is never inside one. Passing the same name for both arms raises.
 
@@ -138,7 +138,7 @@ categories it merges, for a question such as "defective or not". A grade that no
 happens to equal a group's name.
 
 `disagreements(joined)` lists the items the graders graded differently, for a third grader to adjudicate.
-`finalise(joined, adjudications, partial=False)` gives each item its final grade and where it came from: `agreed`,
+`finalize(joined, adjudications, partial=False)` gives each item its final grade and where it came from: `agreed`,
 or `adjudicated`. It raises when a disagreement has no adjudication, unless `partial` is true, in which case those
 items are returned as pending and left out of the final grades. An adjudication for an item the graders agreed on,
 or for an unknown item, raises.
@@ -156,7 +156,7 @@ anyone acts on it, because the next step differs by class.
 | `decoder` | `Truncated`, or a response that is not valid JSON | Look at output limits and the response format |
 | `pipeline` | `BadRequest`, `AssertionError`, and anything not listed above | Read the failure |
 
-The rules are tried in that order, and the last row is the default: a failure nobody recognises is the pipeline's
+The rules are tried in that order, and the last row is the default: a failure nobody recognizes is the pipeline's
 until it is shown to be something else.
 
 A repeat's outcome is decided by its last attempt. It is `passed` when that attempt passed, `inconclusive` when

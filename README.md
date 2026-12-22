@@ -2,7 +2,16 @@
 
 [![ci](https://github.com/spaghettigus/assessment-evals/actions/workflows/ci.yml/badge.svg)](https://github.com/spaghettigus/assessment-evals/actions/workflows/ci.yml)
 
-Clean-room illustration simplified from a production system I built solo.
+A language model that writes quiz questions will sometimes mark the wrong answer correct. Asking a second model only
+gets a second opinion, so this repo does the math instead. It can't read square roots. It skips those and leaves them
+to a person.
+
+It also checks that a quotation is really in its source, and says whether a prompt change helped. The first rule I used
+for that, given 3 new runs against 20 old ones at a 90% pass rate, reported an improvement 64% of the time when nothing
+had changed. I scrapped it.
+
+Clean-room illustration simplified from a production system I built solo ([RPGLMS](https://rpglms.com)). AI coding
+agents wrote most of the code and docs, working under my rules and from plans I approved.
 
 Dillon Augustus Simmons, Ed.D.
 
@@ -22,10 +31,8 @@ flowchart LR
     S --> R[Report: fit to release or not]
 ```
 
-This repository holds three deterministic checks for assessment content written by a language model, and a small
-evaluation harness that uses them. Each check is specified once in [`spec/`](spec/README.md) and implemented in
-more than one language, and every implementation must pass the same test vectors. The production system is [RPGLMS](https://rpglms.com), and it is described,
-without its code, in [`docs/architecture-and-evals.md`](docs/architecture-and-evals.md).
+Each check is specified once in [`spec/`](spec/README.md) and written in more than one language, and every version has
+to pass the same test vectors.
 
 See also [llm-job-runtime](https://github.com/spaghettigus/llm-job-runtime), which covers running the model calls.
 
@@ -112,7 +119,7 @@ flowchart LR
 ```
 
 Every implementation is checked against the shared vectors, and none is checked against another implementation.
-A behaviour is added by writing it into the spec and the vectors first, and each language then has to pass. The
+A behavior is added by writing it into the spec and the vectors first, and each language then has to pass. The
 cost is that one change touches the spec, the vectors and up to four implementations. I accept it for these
 modules because they are small and pure, and I would not structure an application this way.
 
@@ -139,8 +146,8 @@ size limit produce `skipped` with a reason, and the question goes to a person. T
 to audit, and it means a `rejected` verdict can be acted on without a person confirming it. The price is coverage:
 a question about square roots is not checked at all.
 
-Grounding tolerates typography and nothing else. It does not fold case, normalise Unicode or match approximately,
-so a quotation with one changed letter is reported as not found. That is the intended behaviour for evidence shown
+Grounding tolerates typography and nothing else. It does not fold case, normalize Unicode or match approximately,
+so a quotation with one changed letter is reported as not found. That is the intended behavior for evidence shown
 to students, and it would be the wrong choice for a search feature.
 
 Functions return `skipped`, `invalid` and each drop reason as ordinary values with a reason attached, so a caller
@@ -164,7 +171,7 @@ mise or just.
 
 ## What Is Intentionally Simplified / Out of Scope
 
-Nothing here is copied from the production code. The modules were rewritten from a description of their behaviour,
+Nothing here is copied from the production code. The modules were rewritten from a description of their behavior,
 with neutral sample data, and they leave out everything that is specific to the product: prompts, the content
 model, the rules for how lessons are structured, and the thresholds tuned against production data.
 

@@ -2,6 +2,12 @@
 
 Each release has a short note in [`docs/notes/`](docs/notes/) on what was learned while building it.
 
+## Unreleased
+
+- American spelling throughout. In `ed_eval.harness`, `normalise`, `finalise` and `Finalised` are now `normalize`,
+  `finalize` and `Finalized`.
+- The README opens with what the checks catch, and says how AI agents were used.
+
 ## 0.2.1 (2026-12-21)
 
 - `just differential`: the same generated inputs through every language, failing on any disagreement. It runs in CI

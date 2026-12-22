@@ -1,6 +1,6 @@
 """Blind pairwise comparison of two candidates, asked in both orders.
 
-A judge model favours a position, and the favoured position differs by model and by task
+A judge model favors a position, and the favored position differs by model and by task
 (Zheng et al., 2023). The harness asks twice with the candidates swapped and counts a win only
 when both orders agree. See `spec/harness.md`, section `pairwise`.
 """

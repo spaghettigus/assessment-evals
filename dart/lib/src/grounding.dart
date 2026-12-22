@@ -134,7 +134,7 @@ List<int> _trim(List<int> text) {
 
 /// Stops `art` matching inside `particle`: a span's first and last remaining
 /// code points, with those folding deletes ignored, must not continue into a
-/// word character of the nearest remaining neighbour.
+/// word character of the nearest remaining neighbor.
 bool _atWordEdges(List<int> source, int start, int end) {
   var first = start;
   while (first < end && _isDeleted(source[first])) {
