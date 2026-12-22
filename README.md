@@ -124,13 +124,14 @@ quiz.
 
 | Check | Does well | Gives up | When it shifts |
 |---|---|---|---|
-| The math (`math_verify`) | Exact and free, before the quiz goes out | Skips words, units, square roots and all of history | Helps less outside arithmetic and basic algebra |
+| The math (`math_verify`) | Exact and free, before the quiz goes out | Skips words, units, square roots and all of history | Stops helping outside arithmetic and basic algebra |
 | A second model | Reads any subject, before the quiz goes out | $0.16 to $1.94 per 1,000 short math questions, for an opinion | Tied with the math in [my test](python/studies/answer_keys/README.md), which was too easy to show where it fails |
 | The class's answers (`item_analysis`) | Works on any subject, from what students did | Needs a class to take the quiz first, and can mistake two right answers for a wrong key | Better with bigger classes and easier quizzes |
 
-There are two rules for reading a class's answers. `item_analysis` flags a question when another option gets more votes
-than the marked one, from students who do at least as well on the rest of the quiz. The simpler rule flags any question
-the stronger students tend to miss. Each cell shows the wrong keys caught, then the good questions flagged by mistake.
+There are two rules for reading a class's answers. `item_analysis` flags a question when another option gets more
+votes than the marked one, from students who do at least as well on the rest of the quiz. The simpler rule flags any
+question the stronger students tend to miss. Each cell shows the wrong keys caught, then the good questions flagged by
+mistake.
 
 | Students and quiz | `item_analysis` | Simpler rule | Both |
 |---|--:|--:|--:|
@@ -139,31 +140,32 @@ the stronger students tend to miss. Each cell shows the wrong keys caught, then 
 | 30, hard and tempting | 37%, 17% | 69%, 23% | 74%, 28% |
 | 100, typical | 96%, under 1% | 83%, 3% | 96%, 3% |
 | 100, tempting | 87%, 1% | 94%, 2% | 97%, 2% |
-| 100, hard and tempting | 44%, 10% | 82%, 10% | 85%, 14% |
+| 100, hard and tempting | 43%, 10% | 82%, 10% | 85%, 14% |
 
 "Tempting" means that half of all guesses go to one wrong answer, and that is the one the wrong key marks.
 
-For a weekly quiz with 30 students, I'd use `item_analysis` alone. Most keys are right, so false alarms pile up. If one
-key in a hundred is wrong, about two in three of its flags on a typical quiz are real. For the simpler rule it's about one
-in twenty, and I'd expect a teacher who keeps rereading good questions to stop reading the flags.
+For a weekly quiz with 30 students, I'd use `item_analysis` alone. Most keys are right, so false alarms pile up. If
+one key in a hundred is wrong, about two in three of its flags on a typical quiz are real. For the simpler rule it's
+about one in twenty, and I'd expect a teacher who keeps rereading good questions to stop reading the flags.
 
 With 100 students, I'd run both. The simpler rule's false alarms fall as the class grows, and it catches keys that
 `item_analysis` misses when a wrong answer is tempting. I wouldn't use it alone, because nobody knows ahead of time
-which wrong answers those are.
+which wrong answers those are. The class does need a mix of students. If all 100 are about equally strong, running
+both flags about a third of the good questions.
 
-For a final exam, I'd have a second model read the key first. Fifty questions cost less than a dime. After the exam I'd
-run both rules, even with 30 students. That brings the tempting case up from 75% to 87%, for about one extra reread per ten
-questions.
+For a final exam, I'd have a second model read the key first. Fifty short questions cost less than a dime. After the
+exam I'd run both rules, even with 30 students. That brings the tempting case up from 75% to 87%, for about one extra
+reread per ten questions.
 
 With 30 students, a hard quiz and a tempting wrong answer, neither rule is much use. The class's answers can't tell a
-wrong key from a hard question, and at one wrong key in a hundred, only 2% to 3% of flags are real. Reread the whole quiz
-instead. It's ten questions.
+wrong key from a hard question, and at one wrong key in a hundred, only 2% to 3% of flags are real. Reread the whole
+quiz instead. It's ten questions.
 
 The classes are made up: ten questions, four options each, mixed ability, nobody skipping and one wrong key.
-`python/tests/test_item_analysis.py` reproduces the figures to within two points. Real exams show the same pattern. In a
-six-year medical school study, when a key was wrong, the right answer had on average been chosen more often than the marked
-one and fit the stronger students better (Srisomsak et al., 2025). Checks like these also helped find those keys, so
-that supports the pattern without proving it.
+`python/tests/test_item_analysis.py` reproduces the figures to within three points. Real exams show the same pattern. In
+a six-year medical school study, when a key was wrong, the right answer had on average been chosen more often than the
+marked one and fit the stronger students better (Srisomsak et al., 2025). Checks like these also helped find those
+keys, so that supports the pattern without proving it.
 
 ## Design & Tradeoffs
 
