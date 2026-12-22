@@ -3,9 +3,9 @@
 [![ci](https://github.com/spaghettigus/assessment-evals/actions/workflows/ci.yml/badge.svg)](https://github.com/spaghettigus/assessment-evals/actions/workflows/ci.yml)
 
 This repo checks the answer key on a quiz question by doing the math, because asking a second model only gets a second
-opinion. Then I [tested that](python/studies/answer_keys/README.md). Two models caught all 100 of the wrong answers I
-planted, and so did the math. It's a tie, but the math is free. It can't read square roots, so it skips those and
-leaves them to a person.
+opinion. Then I [tested that](python/studies/answer_keys/README.md). Two models caught all 100 wrong answers I planted,
+and so did the math. The test was too easy to rank them, so it's a tie, except the math is free. It can't read square
+roots, so it skips those and leaves them to a person.
 
 It also checks that a quotation is really in its source, and says whether a prompt change helped. The first rule I used
 for that, given 3 new runs against 20 old ones at a 90% pass rate, reported an improvement 64% of the time when nothing

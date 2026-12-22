@@ -1,9 +1,7 @@
 # Is it better to do the math, or ask a second model?
 
-This repo checks the answer key on a computed quiz question by doing the math. The reason I gave was that asking a
-second model only gets a second opinion. I had not tested that, so I did.
-
-It was a tie.
+This repo checks the answer key on a computed quiz question by doing the math, because asking a second model only gets a
+second opinion. I had not tested that, so I did. It was a tie.
 
 | Checker | Moved answers caught | Good questions flagged by mistake | Cost per 1,000 questions |
 |---|--:|--:|--:|
@@ -24,14 +22,14 @@ That left nothing for a checker to catch, so I took 100 of the questions and mov
 checker saw those and 100 good ones, shuffled together, and was asked whether the marked answer was right. Haiku saw
 the whole set twice and did not change its mind once.
 
-The right answers were worked out by separate code that shares nothing with `math_verify`. A check graded by itself
+The right answers were computed by separate code that shares nothing with `math_verify`, because a check graded by itself
 always passes.
 
 ## What I take from it
 
-For quiz arithmetic at this level, these two models do not need `math_verify` to save them. I would still run it. It
-costs nothing, it gives the same verdict every time, and it says why it rejected a question. If I were already paying
-for a second model to read every question, I would not expect the math check to find much that model had missed.
+For quiz arithmetic at this level, these two models do not need `math_verify` to save them. I would still run it because
+it is free and gives the same verdict every time, with a reason when it rejects a question. If I were already paying for
+a second model to read every question, I would not expect the math check to find much that model had missed.
 
 ## What it does not show
 
