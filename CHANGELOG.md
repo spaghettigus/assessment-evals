@@ -9,6 +9,8 @@ Each release has a short note in [`docs/notes/`](docs/notes/) on what was learne
 - The README opens with what the checks catch.
 - [A study with real models](python/studies/answer_keys/README.md): 500 questions written by Claude Haiku 5.5, then
   checked by `math_verify` and by two models. It was a tie.
+- `item_analysis`, in Python: difficulty, discrimination and Cronbach's alpha from students' scores, and how often a
+  wrong answer key shows up in them. Spec: [`spec/item_analysis.md`](spec/item_analysis.md).
 
 ## 0.2.1 (2026-12-21)
 

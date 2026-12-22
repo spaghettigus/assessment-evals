@@ -50,6 +50,11 @@ candidates blind with each pair judged in both orders (Zheng et al., 2023), meas
 and decides whether a run is fit to gate a release. Its example writes [this report](python/examples/report.md), in which every
 model and judge is a scripted function, so the figures show the harness and say nothing about any real model.
 
+[`item_analysis`](spec/item_analysis.md) is Python only too. Everything else here runs before a student sees a question.
+This runs after, on the scores: how hard each question was, whether the students who did well on the rest got it
+right, and how consistent the whole quiz is (Cronbach, 1951). The tests check it against published figures for a real
+test (Rizopoulos, 2006).
+
 The two gaps in the table are deliberate. Dart is the language of the production system, and it carries the two modules
 closest to that code. A fourth copy of the expression parser in Dart, or of four short formulas in Rust, would add
 length and show nothing the other implementations do not.
@@ -109,6 +114,23 @@ source breaks a line. An exact comparison rejects those, and a fuzzy one accepts
 contained. For answer keys, a second model can only add another opinion, so the key is checked by computation. In
 [the study](python/studies/answer_keys/README.md) that opinion was right every time, so on questions like those the
 check earns its place by being free and exact, and not by catching more.
+
+The math check skips anything it cannot compute, and that includes all of history. Once a class has taken the quiz,
+the scores say something about those keys too. When a key is wrong, the students who know the answer are the ones
+marked wrong, so the better a student does on everything else, the worse they do on that question. `item_analysis`
+flags any question that runs backwards like that.
+
+| Students | A wrong key is flagged | A good question is flagged |
+|--:|--:|--:|
+| 10 | 45% | 26% |
+| 30 | 66% | 15% |
+| 100 | 82% | 4% |
+| 200 | 91% | under 1% |
+
+These come from made-up classes taking a ten-question quiz with one wrong key, and
+`python/tests/test_item_analysis.py` reproduces them. With a class of 30 it misses a third of the wrong keys and accuses
+about one good question in seven. So a flag means someone should read the question again. The math check needs no
+class at all, and it finds the wrong key before anyone is graded on it.
 
 ## Design & Tradeoffs
 
@@ -188,8 +210,13 @@ the module does not detect that.
 
 ## References
 
+Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. *Psychometrika, 16*(3), 297–334.
+
 Newcombe, R. G. (1998). Interval estimation for the difference between independent proportions: Comparison of
 eleven methods. *Statistics in Medicine, 17*(8), 873–890.
+
+Rizopoulos, D. (2006). ltm: An R package for latent variable modeling and item response theory analyses. *Journal of
+Statistical Software, 17*(5), 1–25.
 
 Zheng, L., Chiang, W.-L., Sheng, Y., Zhuang, S., Wu, Z., Zhuang, Y., Lin, Z., Li, Z., Li, D., Xing, E. P., Zhang,
 H., Gonzalez, J. E., & Stoica, I. (2023). Judging LLM-as-a-judge with MT-Bench and Chatbot Arena. *Advances in

@@ -10,6 +10,9 @@ correct when every vector for its module passes. No implementation is checked ag
 | `grounding` | [grounding.md](grounding.md) | Rust, Python, TypeScript, Dart |
 | `stats` | [stats.md](stats.md) | Python, TypeScript, Dart |
 
+Two more specs, [harness.md](harness.md) and [item_analysis.md](item_analysis.md), are implemented in Python only and have
+no vectors. Their tests are ordinary unit tests.
+
 ## Vector files
 
 A vector file is one JSON object:

@@ -1,8 +1,9 @@
 # Python implementation
 
 Standard-library Python 3.12 or newer, with no runtime dependencies.
-It implements `math_verify`, `grounding` and `stats` from `../spec`.
+It implements `math_verify`, `grounding`, `stats` and `item_analysis` from `../spec`.
 The code is in `src/ed_eval`. `tests/test_vectors.py` runs every case in `../spec/test-vectors`.
+`item_analysis` has no vectors, and `tests/test_item_analysis.py` checks it against published figures.
 
 Install and check, from this directory:
 
