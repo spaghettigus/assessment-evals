@@ -1,0 +1,28 @@
+page = "README.md"
+title = "What gets checked in an AI-written quiz"
+columns = 3
+flow = false
+
+[[step]]
+name = "Is the answer right?"
+color = "blue"
+text = "It works out the answer and checks it against every option, including the one marked correct."
+code = "math_verify"
+
+[[step]]
+name = "Is the quote real?"
+color = "violet"
+text = "The same words have to be in the source. Curly quotes and line breaks don’t count against it."
+code = "grounding"
+
+[[step]]
+name = "Did the change help?"
+color = "rose"
+text = "It compares runs from before and after a new prompt, and says so when there are too few to tell."
+code = "stats"
+
+[note]
+name = "Then one report"
+color = "gold"
+text = "Each test runs several times, and the failures are sorted by kind. A second AI model can give its opinion too, but that opinion can’t fail a run."
+code = "harness"

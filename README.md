@@ -13,27 +13,25 @@ those and leaves them to a person.
 The first rule I used to judge a prompt change, given 3 new runs against 20 old ones at a 90% pass rate, reported an
 improvement 64% of the time when nothing had changed. I scrapped it.
 
-Clean-room illustration simplified from a production system I built solo ([RPGLMS](https://rpglms.com)).
+It's a small version of the checks in [RPGLMS](https://rpglms.com), the learning platform I built, with none of the
+production code in it.
 
 Dillon Augustus Simmons, Ed.D. My research is on [ORCID](https://orcid.org/0009-0002-3390-6581).
 
 Where to start:
 
-1. [How the production system works and is tested](docs/architecture-and-evals.md), with no code.
+1. [How RPGLMS works, and how it's tested](docs/architecture-and-evals.md), with no code.
 2. [Doing the math against asking a second model](python/studies/answer_keys/README.md), with 500 questions written by
    a real one.
 3. [A sample evaluation report](python/examples/report.md), written by the harness here.
 4. [The specs](spec/README.md) and their [test vectors](spec/test-vectors), which every language must pass.
 
-```mermaid
-flowchart TD
-    M[Model output] --> K["math_verify<br/>is the key right?"]
-    M --> G["grounding<br/>is the quotation real?"]
-    K & G --> H["harness<br/>repeated runs, failures by class"]
-    J[Judge model] -->|a rate, never a failure| H
-    H --> S["stats<br/>did the change help?"]
-    S --> R["Report<br/>fit to release or not"]
-```
+<!-- diagram: checks -->
+<picture>
+  <source media="(max-width: 700px)" srcset="docs/diagrams/checks-narrow.svg">
+  <img src="docs/diagrams/checks-wide.svg" width="100%" alt="What gets checked in an AI-written quiz. 1. Is the answer right?: It works out the answer and checks it against every option, including the one marked correct. 2. Is the quote real?: The same words have to be in the source. Curly quotes and line breaks don’t count against it. 3. Did the change help?: It compares runs from before and after a new prompt, and says so when there are too few to tell. Then one report: Each test runs several times, and the failures are sorted by kind. A second AI model can give its opinion too, but that opinion can’t fail a run.">
+</picture>
+<!-- end diagram -->
 
 Each check is specified once in [`spec/`](spec/README.md) and written in more than one language, and every version has
 to pass the same test vectors.
@@ -55,8 +53,7 @@ model and judge is a scripted function, so the figures show the harness and say 
 [`item_analysis`](spec/item_analysis.md) is Python only too. Everything else here runs before a student sees a
 question. This runs after, on the class's answers: how hard each question was, whether the students who did well on
 the rest got it right, whether the key looks wrong, and how consistent the whole quiz is (Cronbach's alpha; Cronbach,
-1951). It comes from my own field, education research, and not from RPGLMS, which doesn't do this. Two studies I
-co-authored report alpha for their parent and youth survey scales (Merrill et al., 2025, 2026). Two of the four scales
+1951). RPGLMS doesn't have this one. It comes from my own field, education research. Two studies I co-authored report alpha for their parent and youth survey scales (Merrill et al., 2025, 2026). Two of the four scales
 in the 2026 one came out low, and the paper says so. The tests check the code against published figures for a real
 exam (Rizopoulos, 2006).
 

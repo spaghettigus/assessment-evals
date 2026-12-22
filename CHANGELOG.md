@@ -6,7 +6,8 @@
 
 - American spelling throughout. In `ed_eval.harness`, `normalise`, `finalise` and `Finalised` are now `normalize`,
   `finalize` and `Finalized`.
-- The README opens with what the checks catch.
+- The README opens with what the checks catch, the case study is in plainer words, and the diagrams fit a phone
+  (`docs/diagrams/`).
 - [A study with real models](python/studies/answer_keys/README.md): 500 questions written by Claude Haiku 5.5, then
   checked by `math_verify` and by two models. It was a tie.
 - `item_analysis`, in Python: difficulty, discrimination and Cronbach's alpha from a class's answers, and a flag for a

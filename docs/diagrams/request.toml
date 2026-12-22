@@ -1,0 +1,42 @@
+page = "docs/architecture-and-evals.md"
+title = "One request, from the teacher’s click to the students"
+
+[[step]]
+name = "Ask"
+color = "blue"
+text = "A teacher asks for a draft."
+
+[[step]]
+name = "Check limits"
+color = "violet"
+text = "Too many at once? It’s refused before any money is spent."
+
+[[step]]
+name = "Hold credit"
+color = "rose"
+text = "The likely cost is set aside first."
+
+[[step]]
+name = "Save the job"
+color = "gold"
+text = "It goes in the database, so a crash can’t lose it."
+
+[[step]]
+name = "Call the AI"
+color = "blue"
+text = "The reply streams in. A stalled call is cut off and tried again."
+
+[[step]]
+name = "Check it"
+color = "violet"
+text = "A question with a wrong answer key is dropped."
+
+[[step]]
+name = "Settle up"
+color = "rose"
+text = "The hold becomes a charge. A failed call isn’t charged."
+
+[[step]]
+name = "Approve"
+color = "gold"
+text = "Students see nothing until the teacher approves it."

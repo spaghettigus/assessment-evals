@@ -1,119 +1,111 @@
-# Architecture and evaluation of the production system
+# How RPGLMS works, and how it's tested
 
-This page describes [RPGLMS](https://rpglms.com), the production system that the modules in this repository are
-simplified from. It contains no code from that system and no details of its prompts, content model or pricing.
-The product's own documentation is at [rpglms.com/docs](https://rpglms.com/docs).
+[RPGLMS](https://rpglms.com) is my learning platform. A teacher describes a course, and an AI model drafts its lessons,
+readings and quizzes. The teacher edits the drafts, and students work through whatever the teacher approves. This page
+follows one of those requests from start to finish. The checks in this repository are small versions of the ones it
+goes through.
 
-## What the system is
+It's a Flutter app and a Dart server with a package they share, on PostgreSQL. I'm the only engineer. It goes back over
+five years, and this codebase dates from September 2024, when I started over in a new repository.
 
-RPGLMS is an educational platform in which a teacher describes a course and a language model drafts its lessons,
-readings and quizzes. The teacher edits the drafts and commits them, and students then work through the course.
-The system is a Flutter client, a Dart server and a package they share, on PostgreSQL. I am its only engineer. It goes
-back over five years, and this codebase dates from September 2024, when I started over in a new repository.
+On 2026-12-21, not counting generated code, it had 3,520 test files, 256 database migrations, and 87 checks that read
+the source code and fail the build when it breaks one of the project's rules. Each of those checks has a test of its
+own.
 
-On 2026-12-21, not counting generated code, it had 3,520 test files, 256 database migrations, and 87 source-level
-checks that CI enforces, each with a self-test.
+You won't find production code, prompts, the content model or pricing here. The product's own documentation is at
+[rpglms.com/docs](https://rpglms.com/docs).
 
-## One request, end to end
+## One request, start to finish
 
-```mermaid
-flowchart TD
-    A[Teacher asks for a draft] --> B["Admission<br/>refused at the cap, before any spend"]
-    B --> C[Hold credit]
-    C --> D[Durable job]
-    D --> E["Streamed model call<br/>retried within a budget"]
-    E --> G["Deterministic checks<br/>a question with a wrong key is dropped"]
-    E --> K["Settle the cost,<br/>or release the hold"]
-    G --> I[Draft shown to the teacher]
-    I -->|teacher commits| J[Transactional write]
-```
+<!-- diagram: request -->
+<picture>
+  <source media="(max-width: 700px)" srcset="diagrams/request-narrow.svg">
+  <img src="diagrams/request-wide.svg" width="100%" alt="One request, from the teacher’s click to the students. 1. Ask: A teacher asks for a draft. 2. Check limits: Too many at once? It’s refused before any money is spent. 3. Hold credit: The likely cost is set aside first. 4. Save the job: It goes in the database, so a crash can’t lose it. 5. Call the AI: The reply streams in. A stalled call is cut off and tried again. 6. Check it: A question with a wrong answer key is dropped. 7. Settle up: The hold becomes a charge. A failed call isn’t charged. 8. Approve: Students see nothing until the teacher approves it.">
+</picture>
+<!-- end diagram -->
 
-### Admission
+### Checking the limit
 
-A teacher may run a fixed number of generations at once, and so may a school. The count and the insert of the new
-job happen in one transaction that takes a lock first: a PostgreSQL advisory lock for the teacher's cap and a row
-lock for the school's. An earlier version counted first and inserted afterwards, and parallel requests each read a
-count below the cap and were all admitted.
+A teacher can run a fixed number of jobs at once, and so can a school. The count and the new job are saved in one
+transaction that takes a lock first: a PostgreSQL advisory lock for the teacher's limit, and a row lock for the
+school's. An earlier version counted first and saved afterward. Requests that arrived together all read the same low
+count, and all of them got in.
 
-### Credit
+### Money
 
-Money is held before the call and settled afterwards at the actual cost, in whole millionths of a
-dollar. A call that fails is not charged. The statement a teacher sees is derived from the ledger alone, so its
-closing balance cannot differ from what the ledger records.
+Credit is set aside before the call and settled afterward at the actual cost, in whole millionths of a dollar. A call
+that fails isn't charged. If a call is cut off before the provider says what it cost, RPGLMS estimates the input cost,
+marks it as an estimate, and pays it instead of the teacher. A teacher's statement is added up from the ledger and
+nothing else, so its closing balance can't disagree with what the ledger says.
 
-### Durable jobs
+### Surviving a crash
 
-The work runs on a queue, and its state lives in the database. The queue delivers a job again
-when its worker dies. If no worker ever finishes it, a sweep marks the job failed, and the teacher sees an error
-and can retry instead of watching a spinner. The sweep's write is conditional on the job still being unfinished,
-so a worker that finishes late is not overwritten.
+Long jobs wait in a queue, and their state is kept in the database. If a worker dies, the queue delivers the job again.
+If no worker ever finishes it, a cleanup marks it failed, and the teacher gets an error and can try again instead of
+watching a spinner. The cleanup only touches jobs that are still unfinished, so a worker that finishes late isn't
+overwritten.
 
 ### Streaming
 
-The reply is streamed and reassembled. The call is cut off when the model stops producing content
-for too long, and keep-alive pings do not count as content, because a stalled backend can go on sending them. A
-separate limit on the time to the first token was built, measured and switched off: it ended calls that would have
-succeeded.
+The reply arrives a piece at a time. If the model stops writing for too long, the call is cut off. Keep-alive signals
+don't count as writing, because a stalled server can go on sending them. I also built a limit on how long the first
+word could take, measured it, and switched it off. It was ending calls that would have worked.
 
-### Retries
+### Trying again
 
-Retries draw on one budget for each run of a job, so the retry layers inside a run cannot multiply. A job that the queue
-delivers again starts a new budget. A burst of throttling responses puts the circuit breaker into a pacing mode in which
-callers wait and one probe goes through, because the provider is still up. A run of server errors puts it into a refusing
-mode, so the teacher is not left waiting on something that may be down.
+Every call in one run of a job draws from the same retry budget, so two layers of retries can't multiply each other. If
+the queue delivers the job again, that run gets a new budget. When the provider says to slow down, calls wait while one
+goes through as a test, because the provider is still up. When it's returning server errors, calls fail right away, so
+the teacher isn't left waiting on something that may be down.
 
-### Deterministic checks
+### Checking the draft
 
-Code checks what code can check. A quotation must be found in its source. A computed question whose answer key is
-decisively wrong is dropped before the teacher sees the draft, and one the checker cannot read is left for the
-teacher and is not marked wrong. Multiple-choice items are screened for known structural flaws. A reference the
-model proposes is looked up in a public registry, or its page is fetched, and the teacher is told whether it was
-confirmed, whether only a near match was found, or that nothing was.
+Code checks what code can. A quotation has to be in its source. If the answer key on a math question is clearly wrong,
+the question is dropped before the teacher sees it. If the checker can't read a question, it leaves it for the teacher
+and doesn't mark it wrong. Multiple-choice questions are screened for known flaws in how they're built. When the model
+suggests a source, RPGLMS looks it up in a public registry or opens its page, and tells the teacher whether it found
+that source, something close, or nothing.
 
-### Commit
+### Approval
 
-Nothing a model writes reaches a student until a teacher commits it, and the commit is one
-transaction.
+Nothing the model writes reaches a student until a teacher approves it. Approving a draft saves it in one transaction,
+so it can't be half saved.
 
-## How it is tested
+## How it's tested
 
-There are three tiers: unit, replay and live.
+There are three kinds of tests.
 
-Unit tests run against fakes and cover parsing, validation, accounting and state handling. They are fast and
-deterministic, and they cannot tell me whether a prompt change altered what the pipeline sends to the provider.
+Unit tests use a fake model. They cover parsing, validation, money and saved state. They're fast and give the same
+answer every time, but they can't tell me whether a change to a prompt changed what gets sent to the provider.
 
-Replay tests can. A live run is recorded once, with volatile values such as identifiers and timestamps replaced
-by stable placeholders, and is then replayed through the production request code in CI at no cost. The list of
-values that may be replaced is short and explicit, so that an unintended change to a prompt still fails the
-test.
+Replay tests can. A real run is recorded once. The things that change every time, like ids and timestamps, are swapped
+for placeholders, and the recording is played back through the production code in CI for free. The list of things that
+may be swapped is short, so a prompt that changes by accident still fails the test.
 
-Live runs show whether the output is any good, and they are the least trustworthy evidence of the three. A
-scenario is run several times, because one run says little. The comparison with a baseline uses an interval on
-the difference between two pass rates (Newcombe, 1998) and reports "too few runs" when it cannot tell. A model
-acting as judge contributes a rate to the report and does not pass or fail a run, because its opinion of one
-sample is not a defect a student would meet. A failure is classed before anyone acts on it, as the environment's
-(network, throttling) or the pipeline's, because the next step differs: an environmental failure is run again
-and a pipeline failure is read. Every live result is read by a reviewer that did not produce it before it
-decides anything.
+Live tests call the real model, to see whether the writing is any good. I trust these the least. One run says little, so
+each test runs several times. The comparison with the last version uses an interval on the difference between two pass
+rates (Newcombe, 1998), and says "too few runs" when it can't tell. A second model can grade the writing, but its grade
+is only reported and can't pass or fail a run, because its opinion of one sample isn't a defect a student would meet.
+Failures are sorted before anyone acts on them: if the network or the provider caused it, the test runs again, and if
+RPGLMS caused it, the failure gets read. Before a live result decides anything, a reviewer that didn't produce it reads
+it.
 
-That said, the third tier remains the weak one. A judge's agreement with a person is measured on small samples,
-and five runs cannot say much about a pass rate.
+The live tests are still the weak spot. How often the grading model agrees with a person is measured on small samples,
+and five runs can't say much about a pass rate.
 
 ## Where student data stops
 
-Every model call that writes content is started by a teacher and is built from material a teacher wrote or
-supplied. No
-code path that leads to a model call may read a record of what a student did or wrote, and that rule is a build
-check: the build fails if an AI source file names one of those record types. Accounts known to belong to a child
-under 13, and guest accounts, are refused AI features at the server whatever the client sends.
+A teacher starts every model call that writes content, and the model works from what a teacher wrote or supplied. Code
+that leads to a model call isn't allowed to read what a student did or wrote. The build checks this, and fails if an AI
+source file names one of those record types. The server refuses AI to guest accounts and to accounts known to belong to
+a child under 13, whatever the app sends.
 
-The boundary has a cost. Features that would need a student's answers, such as a hint written for one student, are
-not built, and adding one would need a legal and compliance review before any engineering.
+This has a cost. A hint written for one particular student would need that student's answers, so RPGLMS doesn't have
+one. Adding it would take a legal and compliance review before any engineering.
 
 ## What this page leaves out
 
-Prompts, the content model, model and pricing choices, and measured provider latencies and costs are not
-published. The figures above are counts of the codebase.
+It doesn't say which models I use, what they cost, or how fast they are. The figures above are counts of the codebase.
 
 ## Reference
 
