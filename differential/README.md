@@ -1,8 +1,8 @@
 # Differential test
 
-The shared vectors check the cases someone thought of. This test looks for the ones nobody did. It
+The shared vectors only cover cases that someone thought to write down. This test makes up its own. It
 generates inputs, runs each through every implementation of the module, and fails if any two answers
-differ. Nothing here says what the right answer is; the specs in `spec/` do that.
+differ. It has no idea what the right answer is. The specs in `spec/` settle that.
 
 | Module | Compared across |
 |---|---|

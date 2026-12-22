@@ -2,47 +2,47 @@
 
 [![ci](https://github.com/spaghettigus/assessment-evals/actions/workflows/ci.yml/badge.svg)](https://github.com/spaghettigus/assessment-evals/actions/workflows/ci.yml)
 
-This repo checks the answer key on a quiz question by doing the math, because asking a second model only gets a second
-opinion. Then I [tested that](python/studies/answer_keys/README.md). Two models caught all 100 wrong answers I planted,
-and so did the math. The test was too easy to rank them, so it's a tie, except the math is free. It can't read square
-roots, so it skips those and leaves them to a person.
+This repo checks quizzes that a language model wrote: whether the marked answer is right, whether a quotation is really
+in its source, and whether changing the prompt helped.
 
-It also checks that a quotation is really in its source, and says whether a prompt change helped. The first rule I used
-for that, given 3 new runs against 20 old ones at a 90% pass rate, reported an improvement 64% of the time when nothing
-had changed. I scrapped it.
+It checks the answer key by doing the math, because asking a second model only gets a second opinion. Then I [tested
+that](python/studies/answer_keys/README.md). Two models caught all 100 wrong answers I planted, and so did the math.
+The test was too easy to rank them, so it's a tie, except the math is free. It can't read square roots, so it skips
+those and leaves them to a person.
 
-Clean-room illustration simplified from a production system I built solo ([RPGLMS](https://rpglms.com)).
+The first rule I used to judge a prompt change, given 3 new runs against 20 old ones at a 90% pass rate, reported an
+improvement 64% of the time when nothing had changed. I scrapped it.
+
+It's a small version of the checks in [RPGLMS](https://rpglms.com), the learning platform I built, with none of the
+production code in it.
 
 Dillon Augustus Simmons, Ed.D. My research is on [ORCID](https://orcid.org/0009-0002-3390-6581).
 
 Where to start:
 
-1. [How the production system works and is tested](docs/architecture-and-evals.md), with no code.
+1. [How RPGLMS works, and how it's tested](docs/architecture-and-evals.md), with no code.
 2. [Doing the math against asking a second model](python/studies/answer_keys/README.md), with 500 questions written by
    a real one.
 3. [A sample evaluation report](python/examples/report.md), written by the harness here.
-4. [The specs](spec/README.md) and their [test vectors](spec/test-vectors), which every language must pass.
+4. [The specs](spec/README.md) and their [shared test cases](spec/test-vectors), which every language must pass.
 
-```mermaid
-flowchart LR
-    M[Model output] --> K[math_verify: is the key right?]
-    M --> G[grounding: is the quotation real?]
-    K & G --> H[harness: repeated runs, failures by class]
-    J[Judge model] -->|a rate, never a failure| H
-    H --> S[stats: did the change help?]
-    S --> R[Report: fit to release or not]
-```
+<!-- diagram: checks -->
+<picture>
+  <source media="(max-width: 700px)" srcset="docs/diagrams/checks-narrow.svg">
+  <img src="docs/diagrams/checks-wide.svg" width="100%" alt="What gets checked in an AI-written quiz. 1. Is the answer right?: It works out the answer and checks it against every option, including the one marked correct. 2. Is the quote real?: The same words have to be in the source. Curly quotes and line breaks don’t count against it. 3. Did the change help?: It compares runs from before and after a new prompt, and says so when there are too few to tell. Then one report: Each test runs several times, and the failures are sorted by kind. A second AI model can give its opinion too, but that opinion can’t fail a run.">
+</picture>
+<!-- end diagram -->
 
 Each check is specified once in [`spec/`](spec/README.md) and written in more than one language, and every version has
-to pass the same test vectors.
+to pass the same test cases.
 
 See also [llm-job-runtime](https://github.com/spaghettigus/llm-job-runtime), which covers running the model calls.
 
-| Module | What it decides | Rust | Python | TypeScript | Dart |
-|---|---|:-:|:-:|:-:|:-:|
-| [`math_verify`](spec/math_verify.md) | Whether the option marked correct in a computed question is correct, and whether any other option also is | ✓ | ✓ | ✓ | |
-| [`grounding`](spec/grounding.md) | Whether a quotation is really in its source, and exactly where | ✓ | ✓ | ✓ | ✓ |
-| [`stats`](spec/stats.md) | Whether a change made evaluation results better, worse, or not measurably different | | ✓ | ✓ | ✓ |
+| Module | What it decides | Written in |
+|---|---|---|
+| [`math_verify`](spec/math_verify.md) | Whether the marked answer is right, and whether another option is too | Rust, Python, TypeScript |
+| [`grounding`](spec/grounding.md) | Whether a quotation is really in its source, and exactly where | Rust, Python, TypeScript, Dart |
+| [`stats`](spec/stats.md) | Whether a change made results better, worse, or too close to call | Python, TypeScript, Dart |
 
 The [`harness`](spec/harness.md) is Python only. It runs scenarios several times, records and replays model calls,
 and keeps a judge model's opinion as a rate, apart from the checks that can fail a run. It also compares two
@@ -50,16 +50,16 @@ candidates blind with each pair judged in both orders (Zheng et al., 2023), meas
 and decides whether a run is fit to gate a release. Its example writes [this report](python/examples/report.md), in which every
 model and judge is a scripted function, so the figures show the harness and say nothing about any real model.
 
-[`item_analysis`](spec/item_analysis.md) is Python only too. Everything else here runs before a student sees a question.
-This runs after, on the class's answers: how hard each question was, whether the students who did well on the rest got
-it right, whether the key looks wrong, and how consistent the whole quiz is (Cronbach's alpha; Cronbach, 1951). It comes
-from my own field, education research. Two studies I co-authored report alpha for their parent and youth survey
-scales (Merrill et al., 2025, 2026). Two of the four scales in the 2026 one came out low, and the paper says so. The
-tests check the code against published figures for a real exam (Rizopoulos, 2006).
+[`item_analysis`](spec/item_analysis.md) is Python only too. Everything else here runs before a student sees a
+question. This runs after, on the class's answers: how hard each question was, whether the students who did well on
+the rest got it right, whether the key looks wrong, and how consistent the whole quiz is (Cronbach's alpha; Cronbach,
+1951). RPGLMS doesn't have this one. It comes from my own field, education research. Two studies I co-authored report alpha for their parent and youth survey scales (Merrill et al., 2025, 2026). Two of the four scales
+in the 2026 one came out low, and the paper says so. The tests check the code against published figures for a real
+exam (Rizopoulos, 2006).
 
-The two gaps in the table are deliberate. Dart is the language of the production system, and it carries the two modules
-closest to that code. A fourth copy of the expression parser in Dart, or of four short formulas in Rust, would add
-length and show nothing the other implementations do not.
+Dart has no `math_verify` and Rust has no `stats`, on purpose. Dart is the language of the production system, and it
+carries the two modules closest to that code. A fourth copy of the expression parser, or of four short formulas, would
+make the repo longer and prove nothing new.
 
 One vector from [`spec/test-vectors/math_verify.json`](spec/test-vectors/math_verify.json) shows the kind of
 decision being made. The question asks for 3/4 + 1/8, and the model has written the same number twice:
@@ -81,10 +81,10 @@ can attribute a quotation to a source passage that does not contain it. And when
 the three to ten evaluation runs a team can afford before and after are too few to separate an improvement from
 noise unless the comparison is made carefully.
 
-A student who meets a question with a wrong key is taught the wrong thing, and a teacher who finds one has reason
-to distrust the rest of the generated unit. Each of the three mistakes has an exact answer that needs no model.
-Arithmetic on fractions and polynomials settles the first, a strict string comparison settles the second, and an
-interval on the difference between two pass rates (Newcombe, 1998) settles the third.
+A wrong key teaches a student the wrong thing, and a teacher who finds one has good reason to distrust the rest of the
+unit. None of the three needs a model to settle it. Arithmetic on fractions and polynomials settles the first, a
+strict string comparison settles the second, and an interval on the difference between two pass rates (Newcombe, 1998)
+settles the third.
 
 ## Why Each Module Exists
 
@@ -99,23 +99,25 @@ likely candidate result and it lies above the interval of any baseline that fail
 used puts an interval on the difference itself and reports "too few runs" when the interval includes zero and a
 side is short.
 
-| Baseline runs / candidate runs | Old rule: false "better" | Old rule: false "worse" | New rule: false "better" | New rule: false "worse" |
-|---|--:|--:|--:|--:|
-| 3 / 3 | 19.8% | 2.1% | 0.1% | 0.1% |
-| 10 / 10 | 25.5% | 2.5% | 0.5% | 0.5% |
-| 20 / 3 | 64.0% | 19.2% | 0.0% | 5.4% |
-| 20 / 5 | 51.9% | 11.2% | 0.0% | 3.6% |
+Each cell shows how often an unchanged prompt was called better, then how often it was called worse.
+
+| Old runs / new runs | Old rule | New rule |
+|---|--:|--:|
+| 3 / 3 | 19.8%, 2.1% | 0.1%, 0.1% |
+| 10 / 10 | 25.5%, 2.5% | 0.5%, 0.5% |
+| 20 / 3 | 64.0%, 19.2% | 0.0%, 5.4% |
+| 20 / 5 | 51.9%, 11.2% | 0.0%, 3.6% |
 
 These figures are computed by enumeration and not measured, and `python/tests/test_false_flags.py` reproduces
 them. The new rule is not free. With three runs a side it detects a real drop from 90% to 50% only 9% of the time,
 which is why it says "too few runs" in that case instead of "no difference".
 
-The other two modules are design decisions and answer no single incident. A quotation that has passed through a model returns with its words
-intact and its typography changed: straight quotes for curly ones, a hyphen for an em dash, one space where the
-source breaks a line. An exact comparison rejects those, and a fuzzy one accepts quotations the source never
-contained. For answer keys, a second model can only add another opinion, so the key is checked by computation. In
-[the study](python/studies/answer_keys/README.md) that opinion was right every time, so on questions like those the
-check earns its place by being free and exact, and not by catching more.
+A quotation that has passed through a model comes back with its words intact and its typography changed: straight
+quotes for curly ones, a hyphen for an em dash, one space where the source breaks a line. An exact comparison rejects
+those, and a fuzzy one accepts quotations the source never contained. For answer keys, a second model can only add
+another opinion, so the key is checked by computation. In [the study](python/studies/answer_keys/README.md) that
+opinion was right every time. On questions like those the math catches nothing extra, but it's free and it gives the
+same verdict every time.
 
 ### Three ways to check an answer key
 
@@ -169,20 +171,10 @@ keys, so it isn't proof.
 
 ## Design & Tradeoffs
 
-```mermaid
-flowchart LR
-    S[spec/*.md] --> V[spec/test-vectors/*.json]
-    V --> R[rust]
-    V --> P[python]
-    V --> T[typescript]
-    V --> D[dart]
-    R & P & T & D --> G{CI: every vector passes in every language}
-```
-
-Every implementation is checked against the shared vectors, and none is checked against another implementation.
-A behavior is added by writing it into the spec and the vectors first, and each language then has to pass. The
-cost is that one change touches the spec, the vectors and up to four implementations. I accept it for these
-modules because they are small and pure, and I would not structure an application this way.
+Every implementation has to pass the same test vectors, and CI runs all of them. A behavior is added by writing it
+into the spec and the vectors first, and each language then has to pass. The cost is that one change touches the spec,
+the vectors and up to four implementations. I accept it for these modules because they are small and pure, and I would
+not structure an application this way.
 
 The vectors alone were not enough. All four implementations passed all 157 of the first set, and a review that
 then ran the same probe inputs through each found more than a dozen kinds of input on which they still disagreed,
@@ -191,12 +183,11 @@ spec and became a vector.
 
 That review is now a test. [`just differential`](differential/README.md) generates 10,000 inputs from a seed, runs
 them through every language and fails on any disagreement. While I was building it, it found one more, which 223
-vectors and two reviews had missed: for an equation with a fault on each side, Rust and Python gave a different
-reason from TypeScript, and the spec said TypeScript was right. A review then found a second of the same kind, this
-time in TypeScript, that the generator had not reached, so I extended the generator as well as fixing the code. The
-one difference it permits is in letters added after Unicode 15, which the language runtimes do not all class as
-letters yet and which the grounding spec names. Agreement shows that the implementations read the spec the same way
-on those inputs. It does not show that they read it correctly.
+vectors and two reviews had missed: for an equation with a fault on each side, Rust and Python gave a different reason
+from TypeScript, and the spec said TypeScript was right. A review then found a second of the same kind, this time in
+TypeScript, that the generator had not reached, so I extended the generator as well as fixing the code. The one
+difference it permits is in letters added after Unicode 15, which the language runtimes do not all class as letters
+yet and which the grounding spec names. If every language misread the spec the same way, this test would not notice.
 
 Text offsets are Unicode code points. Dart and JavaScript index strings by UTF-16 code unit, Rust by byte and
 Python by code point, so a span computed in one language is wrong in another unless the unit is fixed. The vectors
@@ -222,11 +213,11 @@ Every size limit is a parameter with a round default. The inputs are model outpu
 No API key or network service is used. With [mise](https://mise.jdx.dev) installed:
 
 ```sh
-mise install     # fetches the pinned toolchains listed in mise.toml
-just verify      # format check, lint and tests for every language
+mise trust && mise install    # fetches the pinned toolchains listed in mise.toml
+mise exec -- just verify      # format check, lint and tests for every language
 ```
 
-One language at a time: `just rust`, `just python`, `just typescript`, `just dart`. `just demo` prints the
+With mise activated in your shell, plain `just` works. One language at a time: `just rust`, `just python`, `just typescript`, `just dart`. `just demo` prints the
 harness's example report. Each language's directory has a short README with its own commands for anyone not using
 mise or just.
 

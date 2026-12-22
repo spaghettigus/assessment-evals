@@ -10,7 +10,7 @@ Install and check, from this directory:
     uv sync
     uv run ruff format --check .
     uv run ruff check .
-    uv run mypy --strict src examples
+    uv run mypy --strict src examples studies
     uv run pytest -q
 
 ## Harness

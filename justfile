@@ -17,11 +17,18 @@ rust:
     cd rust && cargo test --workspace
 
 python:
+    python3 docs/diagrams/draw.py --check
     cd python && uv sync --quiet
     cd python && uv run ruff format --check .
     cd python && uv run ruff check .
     cd python && uv run mypy --strict src examples studies
+    cd python && uv run ruff check --config pyproject.toml ../docs/diagrams
+    cd python && uv run ruff format --check --config pyproject.toml ../docs/diagrams
     cd python && uv run pytest -q
+
+# Redraws the diagrams from their .toml files and updates the pages that show them.
+diagrams:
+    python3 docs/diagrams/draw.py
 
 # Rebuilds the answer-key study's table from its saved replies. Free: nothing is sent to a model.
 study:
