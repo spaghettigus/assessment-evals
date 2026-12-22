@@ -13,7 +13,7 @@ had changed. I scrapped it.
 
 Clean-room illustration simplified from a production system I built solo ([RPGLMS](https://rpglms.com)).
 
-Dillon Augustus Simmons, Ed.D.
+Dillon Augustus Simmons, Ed.D. My research is on [ORCID](https://orcid.org/0009-0002-3390-6581).
 
 Where to start:
 
@@ -49,6 +49,11 @@ and keeps a judge model's opinion as a rate, apart from the checks that can fail
 candidates blind with each pair judged in both orders (Zheng et al., 2023), measures how far two graders agree,
 and decides whether a run is fit to gate a release. Its example writes [this report](python/examples/report.md), in which every
 model and judge is a scripted function, so the figures show the harness and say nothing about any real model.
+
+[`item_analysis`](spec/item_analysis.md) is Python only too. Everything else here runs before a student sees a question.
+This runs after, on the class's answers: how hard each question was, whether the students who did well on the rest got
+it right, whether the key looks wrong, and how consistent the whole quiz is (Cronbach, 1951). It comes from my own
+field, education research, and the tests check it against published figures for a real exam (Rizopoulos, 2006).
 
 The two gaps in the table are deliberate. Dart is the language of the production system, and it carries the two modules
 closest to that code. A fourth copy of the expression parser in Dart, or of four short formulas in Rust, would add
@@ -109,6 +114,29 @@ source breaks a line. An exact comparison rejects those, and a fuzzy one accepts
 contained. For answer keys, a second model can only add another opinion, so the key is checked by computation. In
 [the study](python/studies/answer_keys/README.md) that opinion was right every time, so on questions like those the
 check earns its place by being free and exact, and not by catching more.
+
+The math check skips anything it cannot compute, and that includes all of history. Once a class has taken the quiz,
+its answers say something about those keys too. When a key is wrong, the students who know the material tend to agree
+with each other on a different option. `item_analysis` flags a question when more students chose another option than the
+marked one, and that option goes with a good score on the rest of the quiz at least as well.
+
+| Students | Wrong key flagged | Good question flagged | Wrong key flagged, tempting | Good question flagged, tempting |
+|--:|--:|--:|--:|--:|
+| 10 | 78% | 3% | 61% | 6% |
+| 30 | 85% | under 1% | 75% | 3% |
+| 100 | 97% | under 1% | 87% | 1% |
+
+These come from made-up classes taking a ten-question quiz with one wrong key, and
+`python/tests/test_item_analysis.py` reproduces them. "Tempting" is the harder case: half of all guesses go to one wrong
+answer, and that is the one the key marks.
+
+The simpler rule flags any question that the stronger students tend to miss. With 30 students it catches fewer wrong
+keys in the plain case (64%) and slightly more in the tempting one (79%). It also accuses 13% to 16% of the good
+questions, and a teacher who keeps rereading good questions will stop reading the flags. A six-year study of medical
+school exams also found that signal less reliable on its own (Srisomsak et al., 2025).
+
+A flag means someone should read the question again. The math check needs no class at all, and it finds the wrong key
+before anyone is graded on it.
 
 ## Design & Tradeoffs
 
@@ -188,8 +216,17 @@ the module does not detect that.
 
 ## References
 
+Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. *Psychometrika, 16*(3), 297–334.
+
 Newcombe, R. G. (1998). Interval estimation for the difference between independent proportions: Comparison of
 eleven methods. *Statistics in Medicine, 17*(8), 873–890.
+
+Rizopoulos, D. (2006). ltm: An R package for latent variable modeling and item response theory analyses. *Journal of
+Statistical Software, 17*(5), 1–25.
+
+Srisomsak, V., Sitticharoon, C., Keadkraichaiwat, I., Meethes, S., & Inpaen, I. (2025). Detection of flawed
+multiple-choice questions in preclinical medical education using item difficulty and discrimination indices: A six-year
+analysis. *BMC Medical Education, 26*(1), Article 92. https://doi.org/10.1186/s12909-025-08204-5
 
 Zheng, L., Chiang, W.-L., Sheng, Y., Zhuang, S., Wu, Z., Zhuang, Y., Lin, Z., Li, Z., Li, D., Xing, E. P., Zhang,
 H., Gonzalez, J. E., & Stoica, I. (2023). Judging LLM-as-a-judge with MT-Bench and Chatbot Arena. *Advances in
