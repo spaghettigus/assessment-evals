@@ -1,4 +1,4 @@
-"""What the scores say about each question once students have answered it.
+"""What a class's answers say about each question, and about its answer key.
 
 See `spec/item_analysis.md`. Functions return None where the spec says a result is invalid or
 undefined.
@@ -10,37 +10,52 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from math import sqrt
 
-# One row per student, one column per question.
-Scores = Sequence[Sequence[int]]
+# One row per student, one column per question: the option each student chose, or None for a skip.
+Answers = Sequence[Sequence[int | None]]
 
 
 @dataclass(frozen=True, slots=True)
 class ItemStats:
     difficulty: float
     discrimination: float | None
-
-    @property
-    def check_key(self) -> bool:
-        """Whether someone should read this question and its answer key again."""
-        return self.discrimination is not None and self.discrimination < 0
+    better_option: int | None
+    """The option that looks more like the right answer than the marked one does, if any."""
 
 
-def item_analysis(scores: Scores, *, corrected: bool = True) -> list[ItemStats] | None:
-    """Difficulty and discrimination for each question, from scores of 0 and 1.
+def mark(answers: Answers, key: Sequence[int]) -> list[list[int]]:
+    """1 for each answer that matches the key and 0 for each that does not, skips included."""
+    return [
+        [int(chosen == right) for chosen, right in zip(row, key, strict=True)] for row in answers
+    ]
 
-    `corrected` leaves a question out of the total it is compared with.
+
+def item_analysis(
+    answers: Answers, key: Sequence[int], *, corrected: bool = True
+) -> list[ItemStats] | None:
+    """Difficulty, discrimination and a check on the key, for each question.
+
+    `corrected` leaves a question out of the total that its discrimination is measured against.
     """
-    if not _is_table(scores) or any(score not in (0, 1) for row in scores for score in row):
+    if not _is_table(answers) or len(answers[0]) != len(key):
         return None
+    scores = mark(answers, key)
     totals = [sum(row) for row in scores]
     results: list[ItemStats] = []
-    for item in zip(*scores, strict=True):
-        others = [t - s for t, s in zip(totals, item, strict=True)] if corrected else totals
-        results.append(ItemStats(sum(item) / len(item), _correlation(item, others)))
+    for question, right in enumerate(key):
+        chosen = [row[question] for row in answers]
+        marks = [row[question] for row in scores]
+        rest = [total - own for total, own in zip(totals, marks, strict=True)]
+        results.append(
+            ItemStats(
+                difficulty=sum(marks) / len(marks),
+                discrimination=_correlation(marks, rest if corrected else totals),
+                better_option=_better_option(chosen, right, rest),
+            )
+        )
     return results
 
 
-def cronbach_alpha(scores: Scores) -> float | None:
+def cronbach_alpha(scores: Sequence[Sequence[int]]) -> float | None:
     """Cronbach's alpha for a table of integer scores, or None where it is undefined."""
     if not _is_table(scores):
         return None
@@ -52,8 +67,24 @@ def cronbach_alpha(scores: Scores) -> float | None:
     return k * (total - items) / ((k - 1) * total)
 
 
-def _is_table(scores: Scores) -> bool:
-    return len(scores) >= 2 and len(scores[0]) >= 2 and len({len(row) for row in scores}) == 1
+def _better_option(chosen: Sequence[int | None], key: int, rest: Sequence[int]) -> int | None:
+    """An option more students chose than the key, and that fits the stronger ones as well."""
+
+    def standing(option: int) -> tuple[float, int]:
+        picked = [int(choice == option) for choice in chosen]
+        return _correlation(picked, rest) or 0.0, sum(picked)
+
+    key_fit, key_count = standing(key)
+    better: list[tuple[float, int, int]] = []
+    for option in {choice for choice in chosen if choice is not None and choice != key}:
+        fit, count = standing(option)
+        if count > key_count and fit >= key_fit:
+            better.append((fit, count, -option))
+    return -max(better)[2] if better else None
+
+
+def _is_table(rows: Sequence[Sequence[int | None]]) -> bool:
+    return len(rows) >= 2 and len(rows[0]) >= 2 and len({len(row) for row in rows}) == 1
 
 
 def _spread(values: Sequence[int]) -> int:

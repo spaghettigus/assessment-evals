@@ -9,7 +9,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from ed_eval.item_analysis import cronbach_alpha, item_analysis
+from ed_eval.item_analysis import ItemStats, cronbach_alpha, item_analysis, mark
 
 # Five questions from the Law School Admission Test, answered by 1,000 people: how many people
 # gave each pattern of right (1) and wrong (0) answers. The expected values in the first three
@@ -23,21 +23,23 @@ LSAT = {
     "11110": 28, "11111": 298,
 }  # fmt: skip
 LSAT_SCORES = [[int(c) for c in pattern] for pattern, count in LSAT.items() for _ in range(count)]
+LSAT_KEY = [1] * 5
 PRINTED_DIFFICULTY = [0.924, 0.709, 0.553, 0.763, 0.870]
 PRINTED_TOTALS = [3, 20, 85, 237, 357, 298]
 PRINTED_CORRELATION = [0.362, 0.566, 0.618, 0.534, 0.435]
 
 
 def test_difficulty_matches_the_published_values() -> None:
-    items = item_analysis(LSAT_SCORES)
+    items = item_analysis(LSAT_SCORES, LSAT_KEY)
     assert items is not None
     assert [round(item.difficulty, 3) for item in items] == PRINTED_DIFFICULTY
+    assert all(item.better_option is None for item in items)
     totals = [sum(row) for row in LSAT_SCORES]
     assert [totals.count(score) for score in range(6)] == PRINTED_TOTALS
 
 
 def test_uncorrected_discrimination_matches_the_published_values() -> None:
-    items = item_analysis(LSAT_SCORES, corrected=False)
+    items = item_analysis(LSAT_SCORES, LSAT_KEY, corrected=False)
     assert items is not None
     # The published version divides by a standard deviation taken over n - 1 instead of n.
     n = len(LSAT_SCORES)
@@ -55,8 +57,8 @@ def test_alpha_matches_a_calculation_from_the_published_values_alone() -> None:
 
 
 def test_leaving_the_question_in_its_own_total_flatters_it() -> None:
-    corrected = item_analysis(LSAT_SCORES)
-    uncorrected = item_analysis(LSAT_SCORES, corrected=False)
+    corrected = item_analysis(LSAT_SCORES, LSAT_KEY)
+    uncorrected = item_analysis(LSAT_SCORES, LSAT_KEY, corrected=False)
     assert corrected is not None and uncorrected is not None
     for left_out, left_in in zip(corrected, uncorrected, strict=True):
         assert left_out.discrimination is not None and left_in.discrimination is not None
@@ -64,11 +66,59 @@ def test_leaving_the_question_in_its_own_total_flatters_it() -> None:
 
 
 def test_a_question_everyone_gets_right_has_no_discrimination() -> None:
-    items = item_analysis([[1, 1, 0], [1, 0, 0], [1, 1, 1]])
+    items = item_analysis([[1, 1, 0], [1, 0, 0], [1, 1, 1]], [1, 1, 1])
     assert items is not None
-    assert items[0].difficulty == 1.0
-    assert items[0].discrimination is None
-    assert not items[0].check_key
+    assert items[0] == ItemStats(difficulty=1.0, discrimination=None, better_option=None)
+
+
+# Three questions, all keyed to option 0. Each row is one student.
+RIGHT, WRONG = [0, 0], [1, 1]
+
+
+def _first_question(*first: tuple[int | None, list[int]]) -> ItemStats:
+    """The result for a question answered like this by students who got the rest right or wrong."""
+    items = item_analysis([[choice, *rest] for choice, rest in first], [0, 0, 0])
+    assert items is not None
+    return items[0]
+
+
+def test_the_strong_students_agreeing_on_another_option_points_to_it() -> None:
+    result = _first_question((2, RIGHT), (2, RIGHT), (2, RIGHT), (0, WRONG), (1, WRONG))
+    assert result.better_option == 2
+
+
+def test_a_popular_option_that_only_the_weak_students_chose_is_a_good_wrong_answer() -> None:
+    result = _first_question((0, RIGHT), (0, RIGHT), (3, WRONG), (3, WRONG), (3, WRONG))
+    assert result.better_option is None
+
+
+def test_an_option_no_more_popular_than_the_key_is_not_enough() -> None:
+    result = _first_question((2, RIGHT), (2, RIGHT), (0, WRONG), (0, WRONG))
+    assert result.discrimination == -1
+    assert result.better_option is None
+
+
+def test_a_whole_class_agreeing_on_another_option_points_to_it() -> None:
+    result = _first_question((1, RIGHT), (1, RIGHT), (1, WRONG))
+    assert result.difficulty == 0
+    assert result.better_option == 1
+
+
+def test_a_skip_is_marked_wrong_and_is_never_the_better_option() -> None:
+    result = _first_question((None, RIGHT), (None, RIGHT), (None, RIGHT), (0, WRONG))
+    assert result.difficulty == 0.25
+    assert result.better_option is None
+
+
+def test_nobody_choosing_the_key_does_not_make_a_weak_option_better() -> None:
+    result = _first_question((1, WRONG), (1, WRONG), (1, WRONG), (None, RIGHT), (None, RIGHT))
+    assert result.difficulty == 0
+    assert result.better_option is None
+
+
+def test_the_better_option_is_the_one_that_suits_the_strong_students_best() -> None:
+    result = _first_question((1, RIGHT), (1, WRONG), (1, WRONG), (3, RIGHT), (3, RIGHT), (0, WRONG))
+    assert result.better_option == 3
 
 
 def test_alpha_takes_survey_answers_and_goes_negative_when_an_item_is_reversed() -> None:
@@ -92,12 +142,14 @@ def test_alpha_takes_survey_answers_and_goes_negative_when_an_item_is_reversed()
     ids=["no students", "one student", "no questions", "one question", "uneven rows"],
 )
 def test_a_table_that_is_too_small_or_uneven_is_invalid(scores: list[list[int]]) -> None:
-    assert item_analysis(scores) is None
+    assert item_analysis(scores, [1] * len(scores[0] if scores else [])) is None
     assert cronbach_alpha(scores) is None
 
 
-def test_item_analysis_takes_only_right_and_wrong() -> None:
-    assert item_analysis([[1, 0], [2, 1]]) is None
+def test_a_key_of_the_wrong_length_is_invalid() -> None:
+    assert item_analysis([[1, 0], [0, 1]], [1]) is None
+    with pytest.raises(ValueError):
+        mark([[1, 0], [0, 1]], [1])
 
 
 def test_alpha_is_undefined_when_every_total_is_equal() -> None:
@@ -105,70 +157,112 @@ def test_alpha_is_undefined_when_every_total_is_equal() -> None:
 
 
 tables = st.integers(2, 6).flatmap(
-    lambda k: st.lists(st.lists(st.integers(0, 1), min_size=k, max_size=k), min_size=2, max_size=30)
+    lambda k: st.lists(st.lists(st.integers(0, 3), min_size=k, max_size=k), min_size=2, max_size=30)
 )
 
 
 @given(tables)
-def test_scoring_a_question_backwards_flips_the_sign(scores: list[list[int]]) -> None:
+def test_marking_a_two_option_question_backwards_flips_the_sign(answers: list[list[int]]) -> None:
     """Why a wrong key shows up at all."""
-    before = item_analysis(scores)
-    after = item_analysis([[1 - first, *rest] for first, *rest in scores])
-    assert before is not None and after is not None
-    if before[0].discrimination is None:
-        assert after[0].discrimination is None
+    two_options = [[first % 2, *rest] for first, *rest in answers]
+    others = [0] * (len(answers[0]) - 1)
+    right = item_analysis(two_options, [0, *others])
+    wrong = item_analysis(two_options, [1, *others])
+    assert right is not None and wrong is not None
+    if right[0].discrimination is None:
+        assert wrong[0].discrimination is None
     else:
-        assert after[0].discrimination == pytest.approx(-before[0].discrimination)
+        assert wrong[0].discrimination == pytest.approx(-right[0].discrimination)
 
 
 @given(tables, st.randoms())
 def test_the_order_of_the_students_does_not_matter(
-    scores: list[list[int]], rng: random.Random
+    answers: list[list[int]], rng: random.Random
 ) -> None:
-    shuffled = rng.sample(scores, len(scores))
-    assert item_analysis(shuffled) == item_analysis(scores)
-    assert cronbach_alpha(shuffled) == cronbach_alpha(scores)
+    key = [0] * len(answers[0])
+    shuffled = rng.sample(answers, len(answers))
+    assert item_analysis(shuffled, key) == item_analysis(answers, key)
+    assert cronbach_alpha(shuffled) == cronbach_alpha(answers)
 
 
 QUESTIONS = 10
+OPTIONS = 4
+# Option 0 is always the right answer. A wrong key marks option 1 instead.
+TRUTH, MARKED_BY_MISTAKE = 0, 1
 
 
-def _quiz_with_a_wrong_key(students: int, bad: int, rng: random.Random) -> list[list[int]]:
-    """Scores for a made-up class on a ten-question quiz whose key is wrong on question `bad`.
+def _class_answers(students: int, tempting: bool, rng: random.Random) -> list[list[int]]:
+    """A made-up class. A student who knows an answer picks it, and one who does not guesses.
 
-    A student who knows an answer picks it, and one who does not guesses among four options.
-    On the bad question, only a wrong guess that happens to match the key is marked right.
+    With `tempting`, half of the guesses go to option 1, the one a wrong key would mark.
     """
-    scores: list[list[int]] = []
+    weights = [1, 3, 1, 1] if tempting else [1, 1, 1, 1]
+    answers: list[list[int]] = []
     for _ in range(students):
         ability = rng.gauss(0, 1)
         row: list[int] = []
         for question in range(QUESTIONS):
             hardness = -1.5 + 3 * question / (QUESTIONS - 1)
             knows = rng.random() < 1 / (1 + exp(hardness - ability))
-            lucky = rng.random() < 1 / 4
-            row.append(int(lucky and not knows) if question == bad else int(knows or lucky))
-        scores.append(row)
-    return scores
+            row.append(TRUTH if knows else rng.choices(range(OPTIONS), weights)[0])
+        answers.append(row)
+    return answers
 
 
-def _flag_rates(students: int, quizzes: int = 2000) -> tuple[float, float]:
-    """How often the wrong key is flagged, and how often each good question is, in percent."""
+def _rates(students: int, tempting: bool, quizzes: int = 2000) -> dict[str, float]:
+    """How often each rule flags the wrong key, and each good question, in percent."""
     rng = random.Random(1)
-    wrong = good = 0
+    wrong = good = named = negative_wrong = negative_good = 0
     for _ in range(quizzes):
         bad = rng.randrange(QUESTIONS)
-        items = item_analysis(_quiz_with_a_wrong_key(students, bad, rng))
+        key = [MARKED_BY_MISTAKE if q == bad else TRUTH for q in range(QUESTIONS)]
+        items = item_analysis(_class_answers(students, tempting, rng), key)
         assert items is not None
-        wrong += items[bad].check_key
-        good += sum(item.check_key for item in items) - items[bad].check_key
-    return 100 * wrong / quizzes, 100 * good / (quizzes * (QUESTIONS - 1))
+        for question, item in enumerate(items):
+            flagged = item.better_option is not None
+            negative = item.discrimination is not None and item.discrimination < 0
+            if question == bad:
+                wrong += flagged
+                named += item.better_option == TRUTH
+                negative_wrong += negative
+            else:
+                good += flagged
+                negative_good += negative
+    others = quizzes * (QUESTIONS - 1)
+    return {
+        "wrong": 100 * wrong / quizzes,
+        "good": 100 * good / others,
+        "named": 100 * named / wrong,
+        "negative_wrong": 100 * negative_wrong / quizzes,
+        "negative_good": 100 * negative_good / others,
+    }
 
 
-# Students: wrong key flagged, good question flagged, in percent.
-README_TABLE = {10: (45, 26), 30: (66, 15), 100: (82, 4), 200: (91, 0)}
+# (students, tempting): wrong key flagged, good question flagged, in percent.
+README_TABLE = {
+    (10, False): (78, 3),
+    (30, False): (85, 0),
+    (100, False): (97, 0),
+    (10, True): (61, 6),
+    (30, True): (75, 3),
+    (100, True): (87, 1),
+}
 
 
-@pytest.mark.parametrize(("students", "expected"), README_TABLE.items())
-def test_readme_table(students: int, expected: tuple[int, int]) -> None:
-    assert _flag_rates(students) == pytest.approx(expected, abs=1)
+@pytest.mark.parametrize(("setup", "expected"), README_TABLE.items())
+def test_readme_table(setup: tuple[int, bool], expected: tuple[int, int]) -> None:
+    rates = _rates(*setup)
+    assert (rates["wrong"], rates["good"]) == pytest.approx(expected, abs=1)
+
+
+@pytest.mark.parametrize(
+    ("tempting", "wrong", "good", "named"), [(False, 64, 16, 89), (True, 79, 13, 99)]
+)
+def test_readme_comparison_with_a_negative_correlation(
+    tempting: bool, wrong: int, good: int, named: int
+) -> None:
+    """The simpler rule at 30 students, and how often a correct flag names the right answer."""
+    rates = _rates(30, tempting)
+    assert rates["negative_wrong"] == pytest.approx(wrong, abs=1)
+    assert rates["negative_good"] == pytest.approx(good, abs=1)
+    assert rates["named"] == pytest.approx(named, abs=1)
