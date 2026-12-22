@@ -38,12 +38,12 @@ export function wilson(successes: number, trials: number): WilsonResult {
   const p = successes / n;
   const z2 = Z * Z;
   const denominator = 1 + z2 / n;
-  const centre = (p + z2 / (2 * n)) / denominator;
+  const center = (p + z2 / (2 * n)) / denominator;
   const half = (Z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / denominator;
 
   // Rounding can leave a hair of width at the edges, where the interval is defined to touch 0 or 1.
-  const low = successes === 0 ? 0 : Math.max(0, centre - half);
-  const high = successes === trials ? 1 : Math.min(1, centre + half);
+  const low = successes === 0 ? 0 : Math.max(0, center - half);
+  const high = successes === trials ? 1 : Math.min(1, center + half);
   return { status: "ok", low, high };
 }
 

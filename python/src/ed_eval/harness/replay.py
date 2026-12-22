@@ -26,7 +26,7 @@ _PLACEHOLDER = re.compile(r"<(uuid|time|seed|epoch_ms|bytes):(\d+)>")
 _EPOCH_MS = 10**12
 
 
-def normalise(payload: Json) -> Json:
+def normalize(payload: Json) -> Json:
     """A copy with volatile values replaced by `<kind:N>`, numbered per kind in depth-first order.
 
     The list of kinds is short on purpose: every value forgiven here is a value whose change
@@ -54,8 +54,8 @@ def normalise(payload: Json) -> Json:
                 return placeholder("seed", value)
             return placeholder("epoch_ms", value) if value >= _EPOCH_MS else value
         if isinstance(value, str):
-            # A placeholder is left as it is, so that normalising twice gives the same text as
-            # normalising once.
+            # A placeholder is left as it is, so that normalizing twice gives the same text as
+            # normalizing once.
             if _PLACEHOLDER.fullmatch(value):
                 return value
             if _UUID.fullmatch(value):
@@ -159,14 +159,14 @@ class FixtureMismatch(Exception):
 
 class UnknownLabel(Exception):
     def __init__(self, label: str, known: list[str]) -> None:
-        super().__init__(f"no turn is labelled {label!r}; the labels are {known}")
+        super().__init__(f"no turn is labeled {label!r}; the labels are {known}")
         self.label = label
         self.known = known
 
 
 class FixtureExhausted(Exception):
     def __init__(self, label: str, turns: int) -> None:
-        super().__init__(f"all {turns} turns labelled {label!r} have been served")
+        super().__init__(f"all {turns} turns labeled {label!r} have been served")
         self.label = label
 
 
@@ -188,7 +188,7 @@ class Replayer:
         if index >= len(queue):
             raise FixtureExhausted(label, len(queue))
         turn = queue[index]
-        recorded, actual = normalise(turn.request), normalise(request)
+        recorded, actual = normalize(turn.request), normalize(request)
         if not _matches(recorded, actual, self._mode):
             raise FixtureMismatch(label, _diff(recorded, actual))
         # A mismatch does not use up the turn, so a test can try again after fixing the request.

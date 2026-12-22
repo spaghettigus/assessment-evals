@@ -44,7 +44,7 @@ class TestBuildPairs:
         assert pairing.unpaired == ()
         assert (pairing.x, pairing.y) == (X, Y)
 
-    def test_a_request_shows_the_task_and_two_labelled_outputs_and_nothing_else(self) -> None:
+    def test_a_request_shows_the_task_and_two_labeled_outputs_and_nothing_else(self) -> None:
         tasks, arm_x, arm_y = arms(["t1"])
         first = build_pairs(tasks, arm_x, arm_y, seed=1).pairs[0].first.request
         assert set(first) == {"task", "A", "B"}
@@ -127,7 +127,7 @@ def pair(first: Winner | None, second: Winner | None, task: str = "t") -> Pair:
     return Pair(task, order(X, Y, first), order(Y, X, second))
 
 
-def summarise(*pairs: Pair) -> Summary:
+def summarize(*pairs: Pair) -> Summary:
     return reconcile(Pairing(X, Y, pairs, ()))
 
 
@@ -136,27 +136,27 @@ class TestReconcile:
 
     def test_both_orders_name_x(self) -> None:
         # x is A in the first order and B in the second.
-        summary = summarise(pair(self.A, self.B))
+        summary = summarize(pair(self.A, self.B))
         assert (summary.wins_x, summary.wins_y, summary.ties, summary.disagreed) == (1, 0, 0, 0)
 
     def test_both_orders_name_y(self) -> None:
-        summary = summarise(pair(self.B, self.A))
+        summary = summarize(pair(self.B, self.A))
         assert (summary.wins_x, summary.wins_y, summary.ties, summary.disagreed) == (0, 1, 0, 0)
 
     def test_both_orders_say_tie(self) -> None:
-        summary = summarise(pair(self.TIE, self.TIE))
+        summary = summarize(pair(self.TIE, self.TIE))
         assert (summary.wins_x, summary.wins_y, summary.ties, summary.disagreed) == (0, 0, 1, 0)
 
     @pytest.mark.parametrize(("first", "second"), [(A, TIE), (TIE, A), (B, TIE), (TIE, B)])
     def test_one_tie_and_one_winner_is_a_disagreed_tie(self, first: Winner, second: Winner) -> None:
-        summary = summarise(pair(first, second))
+        summary = summarize(pair(first, second))
         assert (summary.wins_x, summary.wins_y, summary.ties, summary.disagreed) == (0, 0, 1, 1)
 
     @pytest.mark.parametrize(("first", "second"), [(A, A), (B, B)])
     def test_naming_the_same_slot_names_different_arms_and_is_a_disagreed_tie(
         self, first: Winner, second: Winner
     ) -> None:
-        summary = summarise(pair(first, second))
+        summary = summarize(pair(first, second))
         assert (summary.wins_x, summary.wins_y, summary.ties, summary.disagreed) == (0, 0, 1, 1)
 
     @pytest.mark.parametrize(
@@ -165,7 +165,7 @@ class TestReconcile:
     def test_a_missing_verdict_is_an_error_and_in_no_other_count(
         self, first: Winner | None, second: Winner | None
     ) -> None:
-        summary = summarise(pair(first, second))
+        summary = summarize(pair(first, second))
         assert (summary.errors, summary.complete) == (1, 0)
         assert (summary.wins_x, summary.wins_y, summary.ties, summary.disagreed) == (0, 0, 0, 0)
         assert summary.y_win_rate is None
@@ -173,7 +173,7 @@ class TestReconcile:
         assert summary.swap_agreement is None
 
     def test_the_win_rate_is_y_over_complete_tasks_with_a_wilson_interval(self) -> None:
-        summary = summarise(
+        summary = summarize(
             pair(self.B, self.A, "t1"),
             pair(self.B, self.A, "t2"),
             pair(self.A, self.B, "t3"),
@@ -191,7 +191,7 @@ class TestReconcile:
         assert summary.y_win_interval == stats.wilson(2, 4)
 
     def test_swap_agreement_is_the_share_of_complete_tasks_where_the_orders_agreed(self) -> None:
-        summary = summarise(
+        summary = summarize(
             pair(self.A, self.B, "t1"),
             pair(self.TIE, self.TIE, "t2"),
             pair(self.A, self.A, "t3"),
@@ -202,7 +202,7 @@ class TestReconcile:
     def test_position_bias_is_the_share_of_winner_verdicts_that_named_slot_a(self) -> None:
         # Complete tasks are t1, t2 and t4. Verdicts with a winner there: A, B, A. A tie is not
         # counted, and t3 is left out because its second call has no verdict.
-        summary = summarise(
+        summary = summarize(
             pair(self.A, self.B, "t1"),
             pair(self.A, self.TIE, "t2"),
             pair(self.B, None, "t3"),
@@ -213,18 +213,18 @@ class TestReconcile:
     def test_position_bias_leaves_out_the_surviving_verdict_of_a_task_that_ended_in_error(
         self,
     ) -> None:
-        assert summarise(pair(self.A, None)).slot_a_share is None
-        summary = summarise(pair(self.A, None, "t1"), pair(self.B, self.A, "t2"))
+        assert summarize(pair(self.A, None)).slot_a_share is None
+        summary = summarize(pair(self.A, None, "t1"), pair(self.B, self.A, "t2"))
         assert summary.slot_a_share == 0.5
 
     def test_no_pairs(self) -> None:
-        summary = summarise()
+        summary = summarize()
         assert (summary.complete, summary.errors, summary.ties) == (0, 0, 0)
         assert summary.y_win_rate is None
         assert summary.slot_a_share is None
 
     def test_the_arm_names_come_from_the_pairing(self) -> None:
-        summary = summarise()
+        summary = summarize()
         assert (summary.x, summary.y) == (X, Y)
 
 
@@ -328,7 +328,7 @@ _VERDICTS = st.sampled_from([Winner.A, Winner.B, Winner.TIE, None])
 def test_the_counts_always_add_up_and_stay_in_range(
     verdicts: list[tuple[Winner | None, Winner | None]],
 ) -> None:
-    summary = summarise(*(pair(a, b, f"t{i}") for i, (a, b) in enumerate(verdicts)))
+    summary = summarize(*(pair(a, b, f"t{i}") for i, (a, b) in enumerate(verdicts)))
     assert summary.wins_x + summary.wins_y + summary.ties + summary.errors == len(verdicts)
     assert summary.disagreed <= summary.ties
     assert summary.complete == len(verdicts) - summary.errors

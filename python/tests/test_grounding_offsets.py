@@ -1,4 +1,4 @@
-"""Ordinary tests for grounding behaviour the vectors cannot express well."""
+"""Ordinary tests for grounding behavior the vectors cannot express well."""
 
 from __future__ import annotations
 

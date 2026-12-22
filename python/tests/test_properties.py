@@ -1,4 +1,4 @@
-"""Property tests for behaviour the vectors only sample."""
+"""Property tests for behavior the vectors only sample."""
 
 from __future__ import annotations
 

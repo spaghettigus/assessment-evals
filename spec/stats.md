@@ -20,10 +20,10 @@ With `n = trials`, `p = successes / n`:
 
 ```
 denominator = 1 + z²/n
-centre      = (p + z²/(2n)) / denominator
+center      = (p + z²/(2n)) / denominator
 half        = z * sqrt(p(1−p)/n + z²/(4n²)) / denominator
-low         = max(0, centre − half)
-high        = min(1, centre + half)
+low         = max(0, center − half)
+high        = min(1, center + half)
 ```
 
 When `successes = 0`, `low` is exactly `0`. When `successes = trials`, `high` is exactly `1`.

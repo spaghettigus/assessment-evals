@@ -40,7 +40,7 @@ from ed_eval.harness import (
     build_pairs,
     collapsed,
     disagreements,
-    finalise,
+    finalize,
     join,
     lint,
     percent,
@@ -144,14 +144,14 @@ def _write_item(profile: Profile, rng: random.Random, request: JsonObject) -> Js
     wordy = rng.random() < profile.wordy
     duplicate = rng.random() < profile.duplicate
 
-    neighbours = [
+    neighbors = [
         Fraction(answer.numerator + 1, answer.denominator),
         Fraction(answer.numerator, answer.denominator + 1),
         Fraction(answer.numerator + 2, answer.denominator),
         answer * 2,
         answer / 2,
     ]
-    wrong = list(dict.fromkeys(f for f in neighbours if f != answer))[:3]
+    wrong = list(dict.fromkeys(f for f in neighbors if f != answer))[:3]
     options = [str(f) for f in (answer, *wrong)]
     rng.shuffle(options)
     correct = options.index(str(answer))
@@ -431,7 +431,7 @@ def agreement_section() -> str:
     joined = join(grader(0.2), grader(0.25))
     result = agreement(joined, CATEGORIES)
     two_way = collapsed(joined, {"defective": ["defective"], "usable": ["sound", "minor_flaw"]})
-    settled = finalise(joined, {d.item: truth[items.index(d.item)] for d in disagreements(joined)})
+    settled = finalize(joined, {d.item: truth[items.index(d.item)] for d in disagreements(joined)})
 
     matrix = table(
         ["Grader 1 \\ Grader 2", *CATEGORIES],
@@ -490,7 +490,7 @@ def failures_section() -> str:
         ["Reply stopped at the output limit", "The answer arrives cut short", "Repeat fails"],
         ["Timeout", "The provider hangs once", "Tried again"],
         ["Two refusals in a row", "The provider throttles", "Repeat is inconclusive"],
-        ["Judge that favours slot A", "A judge model's position bias", "Pair becomes a tie"],
+        ["Judge that favors slot A", "A judge model's position bias", "Pair becomes a tie"],
     ]
     return "## What is scripted\n\n" + table(
         ["Scripted failure", "What it stands for", "What the harness does"], rows, "lll"

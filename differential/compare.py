@@ -119,7 +119,7 @@ def label(case: dict[str, Json], result: Json) -> str:
     return "valid"
 
 
-def summarise(rows: dict[str, list[tuple[dict[str, Json], Json]]]) -> list[str]:
+def summarize(rows: dict[str, list[tuple[dict[str, Json], Json]]]) -> list[str]:
     lines: list[str] = []
     for name in sorted(rows):
         entries = rows[name]
@@ -231,7 +231,7 @@ def main() -> int:
     print(f"differential{seed}: {len(cases)} cases")
     print("results: " + ", ".join(f"{language} {len(r)}" for language, r in results.items()))
     print()
-    print("\n".join(summarise(rows)))
+    print("\n".join(summarize(rows)))
     print()
     for why, n in allowed.items():
         print(f"permitted difference, {why}: {n} cases (for example {allowed_examples[why]})")

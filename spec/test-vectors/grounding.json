@@ -305,7 +305,7 @@
       "expected": {
         "found": false
       },
-      "note": "The soft hyphen is skipped when looking for the neighbour, so 'art' is still inside a word."
+      "note": "The soft hyphen is skipped when looking for the neighbor, so 'art' is still inside a word."
     },
     {
       "id": "verify-combining-mark-is-part-of-word",

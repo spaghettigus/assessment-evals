@@ -19,9 +19,9 @@ Z = 1.959963984540054
 def _wilson(s: int, n: int) -> tuple[float, float]:
     p, z2 = s / n, Z * Z
     den = 1 + z2 / n
-    centre = (p + z2 / (2 * n)) / den
+    center = (p + z2 / (2 * n)) / den
     half = Z * sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / den
-    return (0.0 if s == 0 else max(0.0, centre - half), 1.0 if s == n else min(1.0, centre + half))
+    return (0.0 if s == 0 else max(0.0, center - half), 1.0 if s == n else min(1.0, center + half))
 
 
 def boundary_pairs() -> list[Input]:

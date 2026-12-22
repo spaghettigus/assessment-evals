@@ -56,7 +56,7 @@
       "note": "The exponent binds tighter than the minus sign."
     },
     {
-      "id": "value-parenthesised-negative",
+      "id": "value-parenthesized-negative",
       "op": "check",
       "input": {
         "relation": "value",
@@ -79,7 +79,7 @@
       "expected": {
         "status": "match"
       },
-      "note": "Juxtaposition with a parenthesised factor."
+      "note": "Juxtaposition with a parenthesized factor."
     },
     {
       "id": "value-zero-exponent",
@@ -611,7 +611,7 @@
       "note": "A linear factor may have two variables."
     },
     {
-      "id": "factored-parenthesised-constant",
+      "id": "factored-parenthesized-constant",
       "op": "check",
       "input": {
         "relation": "factored",
@@ -699,7 +699,7 @@
       "expected": {
         "status": "match"
       },
-      "note": "A sign over a parenthesised product does not hide its factors."
+      "note": "A sign over a parenthesized product does not hide its factors."
     },
     {
       "id": "factored-nested-product",
@@ -785,7 +785,7 @@
       "note": "A product that contains a division has no factor list."
     },
     {
-      "id": "factored-parenthesised-quotient",
+      "id": "factored-parenthesized-quotient",
       "op": "check",
       "input": {
         "relation": "factored",

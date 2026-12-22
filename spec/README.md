@@ -1,7 +1,7 @@
 # Specs and test vectors
 
 Each module in this repository is defined here once and implemented in more than one language. The spec states the
-behaviour, and the vector file in `test-vectors/` states the expected result for each input. An implementation is
+behavior, and the vector file in `test-vectors/` states the expected result for each input. An implementation is
 correct when every vector for its module passes. No implementation is checked against another.
 
 | Module | Spec | Implemented in |
@@ -31,7 +31,7 @@ A vector file is one JSON object:
 Every implementation's vector test must:
 
 1. load the file from `spec/test-vectors/` (no copies inside a language directory);
-2. run every case, and fail on an `op` it does not recognise, so a new case cannot be skipped silently;
+2. run every case, and fail on an `op` it does not recognize, so a new case cannot be skipped silently;
 3. compare the whole `expected` object, and fail if the result carries a field the vector does not list.
 
 ## Conventions shared by every module

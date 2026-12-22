@@ -55,12 +55,12 @@ impl FromStr for Relation {
 
 /// A check result plus the number of distinct solutions a matching `solution` option names.
 /// The count is 0 for every other relation and for every result that is not a match.
-pub(crate) struct Judgement {
+pub(crate) struct Judgment {
     pub result: CheckResult,
     pub solutions: usize,
 }
 
-impl Judgement {
+impl Judgment {
     fn matched(solutions: usize) -> Self {
         Self {
             result: CheckResult::Match,
@@ -91,18 +91,13 @@ impl Judgement {
     }
 }
 
-pub(crate) fn judge(relation: Relation, given: &str, option: &str, limits: &Limits) -> Judgement {
-    run(relation, given, option, limits).unwrap_or_else(Judgement::skipped)
+pub(crate) fn judge(relation: Relation, given: &str, option: &str, limits: &Limits) -> Judgment {
+    run(relation, given, option, limits).unwrap_or_else(Judgment::skipped)
 }
 
 /// `Err` is a skip: the input could not be read or hit a limit. `given` is read in full and then
 /// the option, so a string that cannot be read outranks every condition of the relation itself.
-fn run(
-    relation: Relation,
-    given: &str,
-    option: &str,
-    limits: &Limits,
-) -> Result<Judgement, Reason> {
+fn run(relation: Relation, given: &str, option: &str, limits: &Limits) -> Result<Judgment, Reason> {
     let read_both = || -> Result<_, Failure> {
         let given = parse::read(given, None, limits)?;
         let option = parse::read(option, Some(&given.letters), limits)?;
@@ -112,32 +107,32 @@ fn run(
         Relation::Value => {
             let (given, option) = read_both()?;
             let (given, option) = numbers(&given, &option.poly)?;
-            Ok(Judgement::from_equal(given == option))
+            Ok(Judgment::from_equal(given == option))
         }
         Relation::Equivalent => {
             let (given, option) = read_both()?;
-            Ok(Judgement::from_equal(given == option.poly))
+            Ok(Judgment::from_equal(given == option.poly))
         }
         Relation::Reduced => {
             let (given, parsed) = read_both()?;
             let (given, parsed) = numbers(&given, &parsed.poly)?;
             Ok(if given != parsed {
-                Judgement::no_match(Reason::DifferentValue)
+                Judgment::no_match(Reason::DifferentValue)
             } else if is_lowest_terms(option) {
-                Judgement::matched(0)
+                Judgment::matched(0)
             } else {
-                Judgement::no_match(Reason::NotReduced)
+                Judgment::no_match(Reason::NotReduced)
             })
         }
         Relation::Factored => {
             let (given, option) = read_both()?;
             if given != option.poly {
-                return Ok(Judgement::no_match(Reason::DifferentValue));
+                return Ok(Judgment::no_match(Reason::DifferentValue));
             }
             Ok(match completeness(&option.tree, limits)? {
-                Completeness::Reducible => Judgement::no_match(Reason::NotFullyFactored),
-                Completeness::Undecided => Judgement::skipped(Reason::CannotDecideFactor),
-                Completeness::Complete => Judgement::matched(0),
+                Completeness::Reducible => Judgment::no_match(Reason::NotFullyFactored),
+                Completeness::Undecided => Judgment::skipped(Reason::CannotDecideFactor),
+                Completeness::Complete => Judgment::matched(0),
             })
         }
         Relation::Solution => solution(given, option, limits),
@@ -286,7 +281,7 @@ fn split_assignment(text: &str) -> Result<Written<'_>, Reason> {
 
 /// `Err` is a skip. The reading order for an option here is the spec's five steps, and the first
 /// failure decides.
-fn solution(given: &str, option: &str, limits: &Limits) -> Result<Judgement, Reason> {
+fn solution(given: &str, option: &str, limits: &Limits) -> Result<Judgment, Reason> {
     // `given` is the whole equation for steps 1 to 3. Having any other number of `=` than one is
     // a parsing fault of `given`, so it is decided before the sides or the option are read.
     let letters = parse::screen(&given.replace('=', " "), None, limits)?;
@@ -371,10 +366,10 @@ fn solution(given: &str, option: &str, limits: &Limits) -> Result<Judgement, Rea
             .eval(values)
             .ok_or(Reason::IncompleteAssignment)?;
         if !result.is_zero() {
-            return Ok(Judgement::no_match(Reason::DifferentValue));
+            return Ok(Judgment::no_match(Reason::DifferentValue));
         }
     }
-    Ok(Judgement::matched(readings.len()))
+    Ok(Judgment::matched(readings.len()))
 }
 
 /// Each `±` doubles the alternative into its positive and negative reading.

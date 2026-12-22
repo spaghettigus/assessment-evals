@@ -55,7 +55,7 @@ class Final:
 
 
 @dataclass(frozen=True, slots=True)
-class Finalised:
+class Finalized:
     grades: tuple[Final, ...]
     # Items the graders disagreed on and nobody has adjudicated yet. Empty unless `partial`.
     pending: tuple[str, ...]
@@ -130,9 +130,9 @@ def disagreements(joined: Sequence[Joined]) -> tuple[Joined, ...]:
     return tuple(row for row in joined if row.first != row.second)
 
 
-def finalise(
+def finalize(
     joined: Sequence[Joined], adjudications: Mapping[str, str], partial: bool = False
-) -> Finalised:
+) -> Finalized:
     """Each item's final grade and where it came from.
 
     A disagreement without an adjudication raises, unless `partial`, which returns it as pending.
@@ -156,4 +156,4 @@ def finalise(
             pending.append(row.item)
         else:
             raise GradeSetError(f"item {row.item!r} is a disagreement with no adjudication")
-    return Finalised(tuple(final), tuple(pending))
+    return Finalized(tuple(final), tuple(pending))

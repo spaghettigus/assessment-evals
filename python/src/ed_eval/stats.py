@@ -52,11 +52,11 @@ def wilson(successes: int, trials: int) -> Interval | None:
     p = successes / n
     z2 = Z * Z
     denominator = 1 + z2 / n
-    centre = (p + z2 / (2 * n)) / denominator
+    center = (p + z2 / (2 * n)) / denominator
     half = Z * sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / denominator
     # The endpoints at 0/n and n/n are exact, not whatever rounding leaves behind.
-    low = 0.0 if successes == 0 else max(0.0, centre - half)
-    high = 1.0 if successes == trials else min(1.0, centre + half)
+    low = 0.0 if successes == 0 else max(0.0, center - half)
+    high = 1.0 if successes == trials else min(1.0, center + half)
     return Interval(low, high)
 
 

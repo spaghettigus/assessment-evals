@@ -31,7 +31,7 @@ impl From<Limit> for Failure {
 
 /// A string read to the end.
 pub(crate) struct Read {
-    /// The distinct letters written in the string, including ones that cancelled out.
+    /// The distinct letters written in the string, including ones that canceled out.
     pub letters: BTreeSet<u8>,
     pub tree: Expr,
     pub poly: Poly,
