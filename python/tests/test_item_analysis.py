@@ -147,6 +147,15 @@ def test_a_full_tie_goes_to_the_option_listed_first() -> None:
     assert result.better_option == 1
 
 
+def test_alpha_takes_survey_answers_and_goes_negative_when_an_item_is_reversed() -> None:
+    answers = [[1, 2, 1], [2, 2, 3], [4, 3, 4], [5, 5, 4]]
+    # By hand: item variances 2.5, 1.5 and 1.5, total variance 14.5.
+    assert cronbach_alpha(answers) == pytest.approx(1.5 * (1 - 5.5 / 14.5))
+    reversed_item = [[6 - first, *rest] for first, *rest in answers]
+    alpha = cronbach_alpha(reversed_item)
+    assert alpha is not None and alpha < 0
+
+
 @pytest.mark.parametrize(
     "scores",
     [

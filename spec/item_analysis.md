@@ -32,10 +32,13 @@ An option is reported when both of these hold:
 2. Choosing it correlates with the score on the rest of the quiz at least as well as choosing the marked option does.
 
 The marked option has no correlation when nobody chose it, or when every student did equally well on the rest. There is
-then nothing to compare, and the first condition decides alone.
+then nothing to compare, and the first condition decides alone. So a question that nobody got right is always flagged
+once anyone has answered it, even if it was only hard and the strong students skipped it.
 
 If several options qualify, the most popular one is reported, then the one with the highest correlation, then the one
-listed first.
+listed first. Popularity named the right option more often in most simulated classes. It does worse than correlation on a
+hard question where the key marks one wrong answer and a different one is tempting. The order never changes whether a
+question is flagged.
 
 Each condition covers for the other. A tempting wrong answer can meet the first, but it mostly tempts the weaker
 students. In a small class a wrong answer can meet the second by luck, and it seldom meets the first as well.

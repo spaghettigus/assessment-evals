@@ -130,8 +130,8 @@ marked one, and that option goes with a good score on the rest of the quiz at le
 
 These come from made-up classes taking a ten-question quiz with one wrong key, and
 `python/tests/test_item_analysis.py` reproduces them. "Tempting" means that half of all guesses go to one wrong answer,
-and that is the one the key marks. When a wrong key is flagged with 30 students, the option it names is the right one at
-least 95% of the time.
+and that is the one the key marks. In the two 30-student cases, a flag on the wrong key names the right option at least
+95% of the time.
 
 The table assumes a quiz of middling difficulty, four options a question, students of mixed ability and nobody skipping.
 A hard quiz breaks it. If only half the class knows the easiest answer, and half of the guesses still go to one wrong
