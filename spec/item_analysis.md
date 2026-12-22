@@ -29,18 +29,25 @@ with software that reports it that way.
 An option is reported when both of these hold:
 
 1. More students chose it than chose the marked option.
-2. Choosing it correlates with the score on the rest of the quiz at least as well as choosing the marked option does. An
-   undefined correlation counts as zero.
+2. Choosing it correlates with the score on the rest of the quiz at least as well as choosing the marked option does.
 
-If several options qualify, the one with the highest correlation is reported, then the more popular one, then the one
+The marked option has no correlation when nobody chose it, or when every student did equally well on the rest. There is
+then nothing to compare, and the first condition decides alone.
+
+If several options qualify, the most popular one is reported, then the one with the highest correlation, then the one
 listed first.
 
-Each condition covers for the other. A hard question with one tempting wrong answer meets the first and not the second,
-because it is the weaker students who are tempted. In a small class a wrong answer can meet the second by luck, and it
-seldom meets the first as well.
+Each condition covers for the other. A tempting wrong answer can meet the first, but it mostly tempts the weaker
+students. In a small class a wrong answer can meet the second by luck, and it seldom meets the first as well.
 
-A reported option is a reason to read the question again. It is not a verdict on the key, because a misleading question
-can do the same thing.
+A reported option is a reason to read the question again. It is not a verdict on the key. The rule goes wrong in both
+directions when most of the class does not know the answer:
+
+- A question so hard that only a few students know it looks like a wrong key, and so does a misconception that the strong
+  students share.
+- A wrong key that marks a very tempting answer can go unnoticed, because more students choose it than the right one.
+
+A question with two right answers can be flagged too. That is worth knowing, but the key is then incomplete and not wrong.
 
 ## `mark`
 
@@ -49,7 +56,8 @@ mistake by the caller, and raise.
 
 ## `cronbach_alpha`
 
-How consistently the questions measure one thing (Cronbach, 1951). With `k` questions:
+The internal consistency of the total score (Cronbach, 1951): how far students' results on the questions rise and fall
+together. With `k` questions:
 
 ```
 alpha = k / (k − 1) * (1 − (sum of the question variances) / (variance of the totals))
@@ -60,13 +68,13 @@ answers on a scale. An item worded in the opposite direction has to be reversed 
 rest.
 
 It is undefined for fewer than two students or two questions, for uneven rows, and when every student has the same
-total. It can be negative, which usually means that an item should have been reversed.
+total. It can be negative. On a survey that usually means an item should have been reversed. On a quiz it can also come
+from a wrong key, or from a small class whose answers barely go together.
 
 ## Out of scope
 
 Item response theory, partial credit in `item_analysis`, questions with more than one right answer, and confidence
-intervals. A high alpha does not show that a quiz measures the right thing. It shows that the quiz measures something
-consistently.
+intervals. A high alpha does not show that a quiz measures the right thing, or that it measures only one thing.
 
 ## References
 

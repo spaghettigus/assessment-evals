@@ -53,8 +53,9 @@ model and judge is a scripted function, so the figures show the harness and say 
 [`item_analysis`](spec/item_analysis.md) is Python only too. Everything else here runs before a student sees a question.
 This runs after, on the class's answers: how hard each question was, whether the students who did well on the rest got
 it right, whether the key looks wrong, and how consistent the whole quiz is (Cronbach's alpha; Cronbach, 1951). It comes
-from my own field, education research. Two survey studies I co-authored report alpha for their parent and youth scales
-(Merrill et al., 2025, 2026). The tests check the code against published figures for a real exam (Rizopoulos, 2006).
+from my own field, education research. Two studies I co-authored report alpha for their parent and youth survey
+scales (Merrill et al., 2025, 2026). Two of the four scales in the 2026 one came out low, and the paper says so. The
+tests check the code against published figures for a real exam (Rizopoulos, 2006).
 
 The two gaps in the table are deliberate. Dart is the language of the production system, and it carries the two modules
 closest to that code. A fourth copy of the expression parser in Dart, or of four short formulas in Rust, would add
@@ -128,13 +129,23 @@ marked one, and that option goes with a good score on the rest of the quiz at le
 | 100 | 97% | under 1% | 87% | 1% |
 
 These come from made-up classes taking a ten-question quiz with one wrong key, and
-`python/tests/test_item_analysis.py` reproduces them. "Tempting" is the harder case: half of all guesses go to one wrong
-answer, and that is the one the key marks.
+`python/tests/test_item_analysis.py` reproduces them. "Tempting" means that half of all guesses go to one wrong answer,
+and that is the one the key marks. When a wrong key is flagged with 30 students, the option it names is the right one at
+least 95% of the time.
+
+The table assumes a quiz of middling difficulty, four options a question, students of mixed ability and nobody skipping.
+A hard quiz breaks it. If only half the class knows the easiest answer, and half of the guesses still go to one wrong
+one, 30 students catch 36% of the wrong keys, and 17% of the good questions get flagged. When most of a class is fooled,
+its answers cannot tell a wrong key from a hard question.
 
 The simpler rule flags any question that the stronger students tend to miss. With 30 students it catches fewer wrong
-keys in the plain case (64%) and slightly more in the tempting one (79%). It also accuses 13% to 16% of the good
-questions, and a teacher who keeps rereading good questions will stop reading the flags. A six-year study of medical
-school exams also found that signal less reliable on its own (Srisomsak et al., 2025).
+keys in the plain case (64%), slightly more in the tempting one (79%) and far more on the hard quiz (69%). It also
+accuses 13% to 16% of the good questions in the first two and 23% on the hard quiz, and a teacher who keeps rereading
+good questions will stop reading the flags.
+
+Real exams show the pattern the rule looks for. In a six-year study at a medical school, when a key was wrong, the right
+option had on average been chosen more often than the marked one and fit the stronger students better (Srisomsak et al.,
+2025). Checks of this kind are also how those keys were found, so that is support and not proof.
 
 A flag means someone should read the question again. The math check needs no class at all, and it finds the wrong key
 before anyone is graded on it.

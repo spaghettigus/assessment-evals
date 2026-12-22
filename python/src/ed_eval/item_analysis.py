@@ -6,6 +6,7 @@ undefined.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from math import sqrt
@@ -70,16 +71,18 @@ def cronbach_alpha(scores: Sequence[Sequence[int]]) -> float | None:
 def _better_option(chosen: Sequence[int | None], key: int, rest: Sequence[int]) -> int | None:
     """An option more students chose than the key, and that fits the stronger ones as well."""
 
-    def standing(option: int) -> tuple[float, int]:
-        picked = [int(choice == option) for choice in chosen]
-        return _correlation(picked, rest) or 0.0, sum(picked)
+    def fit(option: int) -> float | None:
+        return _correlation([int(choice == option) for choice in chosen], rest)
 
-    key_fit, key_count = standing(key)
-    better: list[tuple[float, int, int]] = []
-    for option in {choice for choice in chosen if choice is not None and choice != key}:
-        fit, count = standing(option)
-        if count > key_count and fit >= key_fit:
-            better.append((fit, count, -option))
+    counts = Counter(choice for choice in chosen if choice is not None)
+    # None when nobody chose the key, or when every student did equally well on the rest. There is
+    # then nothing to compare, and popularity decides alone.
+    key_fit = fit(key)
+    better: list[tuple[int, float, int]] = []
+    for option, count in counts.items():
+        option_fit = fit(option) or 0.0
+        if count > counts[key] and (key_fit is None or option_fit >= key_fit):
+            better.append((count, option_fit, -option))
     return -max(better)[2] if better else None
 
 
