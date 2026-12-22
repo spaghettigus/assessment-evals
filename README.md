@@ -165,7 +165,7 @@ The classes are made up: ten questions, four options each, mixed ability, nobody
 `python/tests/test_item_analysis.py` reproduces the figures to within three points. Real exams show the same pattern. In
 a six-year medical school study, when a key was wrong, the right answer had on average been chosen more often than the
 marked one and fit the stronger students better (Srisomsak et al., 2025). Checks like these also helped find those
-keys, so that supports the pattern without proving it.
+keys, so it isn't proof.
 
 ## Design & Tradeoffs
 
