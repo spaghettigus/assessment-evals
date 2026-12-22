@@ -11,8 +11,7 @@ It also checks that a quotation is really in its source, and says whether a prom
 for that, given 3 new runs against 20 old ones at a 90% pass rate, reported an improvement 64% of the time when nothing
 had changed. I scrapped it.
 
-Clean-room illustration simplified from a production system I built solo ([RPGLMS](https://rpglms.com)). AI coding
-agents wrote most of the code and docs, working under my rules and from plans I approved.
+Clean-room illustration simplified from a production system I built solo ([RPGLMS](https://rpglms.com)).
 
 Dillon Augustus Simmons, Ed.D.
 
