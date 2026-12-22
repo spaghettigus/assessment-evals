@@ -6,19 +6,13 @@ The product's own documentation is at [rpglms.com/docs](https://rpglms.com/docs)
 
 ## What the system is
 
-RPGLMS is an educational platform in which a teacher describes a course and a language model drafts its
-lessons, readings and quizzes. The teacher edits the drafts and commits them, and students then work through the
-course. I am its only engineer.
+RPGLMS is an educational platform in which a teacher describes a course and a language model drafts its lessons,
+readings and quizzes. The teacher edits the drafts and commits them, and students then work through the course.
+I am its only engineer. It goes back over five years, and this codebase dates from September 2024, when I
+started over in a new repository.
 
-| | |
-|---|---|
-| Application code | About 1.1 million lines of Dart, not counting generated code: a server, a Flutter client and a shared package |
-| Tests | About 1.6 million lines in 3,520 test files |
-| History | About 22,900 commits since September 2024 |
-| Schema | 256 migrations on PostgreSQL |
-| Project rules enforced in CI | 87 source-level checks, each with a self-test |
-
-The counts were taken on 2026-12-21 and exclude generated code.
+On 2026-12-21, not counting generated code, it had 3,520 test files, 256 migrations on PostgreSQL, and 87 source-level
+checks that CI enforces, each with a self-test.
 
 ## One request, end to end
 
@@ -68,10 +62,10 @@ succeeded.
 
 ### Retries
 
-Retries draw on a budget per job, so stacked retry layers cannot multiply. A burst of throttling
-responses puts the circuit breaker into a pacing mode in which callers wait and one probe goes through. A run of
-server errors puts it into a refusing mode. The two are separate because waiting out a throttle costs the teacher
-nothing, whereas waiting on a broken service wastes their time.
+Retries draw on one budget for each run of a job, so the retry layers inside a run cannot multiply. A job that the queue
+delivers again starts a new budget. A burst of throttling responses puts the circuit breaker into a pacing mode in which
+callers wait and one probe goes through, because the provider is still up. A run of server errors puts it into a refusing
+mode, so the teacher is not left waiting on something that may be down.
 
 ### Deterministic checks
 
@@ -88,27 +82,27 @@ transaction.
 
 ## How it is tested
 
-There are three tiers, and each exists because the one before it cannot answer a question.
+There are three tiers: unit, replay and live.
 
 Unit tests run against fakes and cover parsing, validation, accounting and state handling. They are fast and
 deterministic, and they cannot tell me whether a prompt change altered what the pipeline sends to the provider.
 
-Replay tests answer that. A live run is recorded once, with volatile values such as identifiers and timestamps
-replaced by stable placeholders, and is then replayed through the production request code in CI at no cost. The
-list of values that may be replaced is short and explicit, so that an unintended change to a prompt still fails
-the test.
+Replay tests can. A live run is recorded once, with volatile values such as identifiers and timestamps replaced
+by stable placeholders, and is then replayed through the production request code in CI at no cost. The list of
+values that may be replaced is short and explicit, so that an unintended change to a prompt still fails the
+test.
 
-Live runs answer the last question, whether the output is any good, and they are the least trustworthy evidence of
-the three. A scenario is run several times, because one run says little. The comparison with a baseline uses an
-interval on the difference between two pass rates (Newcombe, 1998) and reports "too few runs" when it cannot tell.
-A model acting as judge contributes a rate to the report and does not pass or fail a run, because its opinion of
-one sample is not a defect a student would meet. A failure is classed before anyone acts on it, as the
-environment's (network, throttling) or the pipeline's, because the next step differs: an environmental failure is
-run again and a pipeline failure is read. Every live result is read by a reviewer that did not produce it before
-it decides anything.
+Live runs show whether the output is any good, and they are the least trustworthy evidence of the three. A
+scenario is run several times, because one run says little. The comparison with a baseline uses an interval on
+the difference between two pass rates (Newcombe, 1998) and reports "too few runs" when it cannot tell. A model
+acting as judge contributes a rate to the report and does not pass or fail a run, because its opinion of one
+sample is not a defect a student would meet. A failure is classed before anyone acts on it, as the environment's
+(network, throttling) or the pipeline's, because the next step differs: an environmental failure is run again
+and a pipeline failure is read. Every live result is read by a reviewer that did not produce it before it
+decides anything.
 
 That said, the third tier remains the weak one. A judge's agreement with a person is measured on small samples,
-and a rate from five runs is still a rate from five runs.
+and five runs cannot say much about a pass rate.
 
 ## Where student data stops
 
@@ -124,8 +118,7 @@ not built, and adding one would need a legal and compliance review before any en
 ## What this page leaves out
 
 Prompts, the content model, model and pricing choices, and measured provider latencies and costs are not
-published. The figures above are counts of the codebase, and the statistics in this repository are computed and
-not measured.
+published. The figures above are counts of the codebase.
 
 ## Reference
 
