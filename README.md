@@ -117,38 +117,55 @@ contained. For answer keys, a second model can only add another opinion, so the 
 [the study](python/studies/answer_keys/README.md) that opinion was right every time, so on questions like those the
 check earns its place by being free and exact, and not by catching more.
 
-The math check skips anything it cannot compute, and that includes all of history. Once a class has taken the quiz,
-its answers say something about those keys too. When a key is wrong, the students who know the material tend to agree
-with each other on a different option. `item_analysis` flags a question when more students chose another option than the
-marked one, and that option goes with a good score on the rest of the quiz at least as well.
+### Three ways to check an answer key
 
-| Students | Wrong key flagged | Good question flagged | Wrong key flagged, tempting | Good question flagged, tempting |
-|--:|--:|--:|--:|--:|
-| 10 | 78% | 3% | 61% | 6% |
-| 30 | 85% | under 1% | 75% | 3% |
-| 100 | 97% | under 1% | 87% | 1% |
+None of these works everywhere. I start with the math because it's exact and free, and it runs before students see the
+quiz.
 
-These come from made-up classes taking a ten-question quiz with one wrong key, and
-`python/tests/test_item_analysis.py` reproduces them. "Tempting" means that half of all guesses go to one wrong answer,
-and that is the one the key marks. In the two 30-student cases, a flag on the wrong key names the right option at least
-95% of the time.
+| Check | Does well | Gives up | When it shifts |
+|---|---|---|---|
+| The math (`math_verify`) | Exact and free, before the quiz goes out | Skips words, units, square roots and all of history | Stops helping outside arithmetic and basic algebra |
+| A second model | Reads any subject, before the quiz goes out | $0.16 to $1.94 per 1,000 short math questions, for an opinion | Tied with the math in [my test](python/studies/answer_keys/README.md), which was too easy to show where it fails |
+| The class's answers (`item_analysis`) | Works on any subject, from what students did | Needs a class to take the quiz first, and can mistake two right answers for a wrong key | Better with bigger classes and easier quizzes |
 
-The table assumes a quiz of middling difficulty, four options a question, students of mixed ability and nobody skipping.
-A hard quiz breaks it. If only half the class knows the easiest answer, and half of the guesses still go to one wrong
-one, 30 students catch 36% of the wrong keys, and 17% of the good questions get flagged. When most of a class is fooled,
-its answers cannot tell a wrong key from a hard question.
+There are two rules for reading a class's answers. `item_analysis` flags a question when another option gets more
+votes than the marked one, from students who do at least as well on the rest of the quiz. The simpler rule flags any
+question the stronger students tend to miss. Each cell shows the wrong keys caught, then the good questions flagged by
+mistake.
 
-The simpler rule flags any question that the stronger students tend to miss. With 30 students it catches fewer wrong
-keys in the plain case (64%), slightly more in the tempting one (79%) and far more on the hard quiz (69%). It also
-accuses 13% to 16% of the good questions in the first two and 23% on the hard quiz, and a teacher who keeps rereading
-good questions will stop reading the flags.
+| Students and quiz | `item_analysis` | Simpler rule | Both |
+|---|--:|--:|--:|
+| 30, typical | 85%, under 1% | 66%, 16% | 87%, 16% |
+| 30, tempting | 75%, 3% | 79%, 13% | 87%, 13% |
+| 30, hard and tempting | 37%, 17% | 69%, 23% | 74%, 28% |
+| 100, typical | 96%, under 1% | 83%, 3% | 96%, 3% |
+| 100, tempting | 87%, 1% | 94%, 2% | 97%, 2% |
+| 100, hard and tempting | 43%, 10% | 82%, 10% | 85%, 14% |
 
-Real exams show the pattern the rule looks for. In a six-year study at a medical school, when a key was wrong, the right
-option had on average been chosen more often than the marked one and fit the stronger students better (Srisomsak et al.,
-2025). Checks of this kind are also how those keys were found, so that is support and not proof.
+"Tempting" means that half of all guesses go to one wrong answer, and that is the one the wrong key marks.
 
-A flag means someone should read the question again. The math check needs no class at all, and it finds the wrong key
-before anyone is graded on it.
+For a weekly quiz with 30 students, I'd use `item_analysis` alone. Most keys are right, so false alarms pile up. If
+one key in a hundred is wrong, about two in three of its flags on a typical quiz are real. For the simpler rule it's
+about one in twenty, and I'd expect a teacher who keeps rereading good questions to stop reading the flags.
+
+With 100 students, I'd run both. The simpler rule's false alarms fall as the class grows, and it catches keys that
+`item_analysis` misses when a wrong answer is tempting. I wouldn't use it alone, because nobody knows ahead of time
+which wrong answers those are. The class does need a mix of students. If all 100 are about equally strong, running
+both flags about a third of the good questions.
+
+For a final exam, I'd have a second model read the key first. Fifty short questions cost less than a dime. After the
+exam I'd run both rules, even with 30 students. That brings the tempting case up from 75% to 87%, for about one extra
+reread per ten questions.
+
+With 30 students, a hard quiz and a tempting wrong answer, neither rule is much use. The class's answers can't tell a
+wrong key from a hard question, and at one wrong key in a hundred, only 2% to 3% of flags are real. Reread the whole
+quiz instead. It's ten questions.
+
+The classes are made up: ten questions, four options each, mixed ability, nobody skipping and one wrong key.
+`python/tests/test_item_analysis.py` reproduces the figures to within three points. Real exams show the same pattern. In
+a six-year medical school study, when a key was wrong, the right answer had on average been chosen more often than the
+marked one and fit the stronger students better (Srisomsak et al., 2025). Checks like these also helped find those
+keys, so it isn't proof.
 
 ## Design & Tradeoffs
 
