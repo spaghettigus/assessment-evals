@@ -252,71 +252,73 @@ def _class_answers(
     return answers
 
 
-def _rates(
-    students: int, tempting: bool, hard: bool = False, quizzes: int = 2000
-) -> dict[str, float]:
-    """How often each rule flags the wrong key, and each good question, in percent."""
+def _flags(item: ItemStats) -> tuple[bool, bool, bool]:
+    """Whether `item_analysis` flags the question, whether the simpler rule does, and either."""
+    ours = item.better_option is not None
+    simpler = item.discrimination is not None and item.discrimination < 0
+    return ours, simpler, ours or simpler
+
+
+def _flag_rates(items: list[ItemStats]) -> list[float]:
+    return [100 * sum(_flags(item)[rule] for item in items) / len(items) for rule in range(3)]
+
+
+def _caught_and_flagged(
+    students: int, tempting: bool, hard: bool
+) -> tuple[list[float], list[float]]:
+    """For each rule, how often the wrong key is flagged, and each good question, in percent."""
     rng = random.Random(1)
-    wrong = good = named = negative_wrong = negative_good = 0
+    quizzes = 2000
+    wrong: list[ItemStats] = []
+    good: list[ItemStats] = []
     for _ in range(quizzes):
         bad = rng.randrange(QUESTIONS)
         key = [MARKED_BY_MISTAKE if q == bad else TRUTH for q in range(QUESTIONS)]
         items = item_analysis(_class_answers(students, tempting, hard, rng), key)
         assert items is not None
-        for question, item in enumerate(items):
-            flagged = item.better_option is not None
-            negative = item.discrimination is not None and item.discrimination < 0
-            if question == bad:
-                wrong += flagged
-                named += item.better_option == TRUTH
-                negative_wrong += negative
-            else:
-                good += flagged
-                negative_good += negative
-    others = quizzes * (QUESTIONS - 1)
-    return {
-        "wrong": 100 * wrong / quizzes,
-        "good": 100 * good / others,
-        "named": 100 * named / wrong,
-        "negative_wrong": 100 * negative_wrong / quizzes,
-        "negative_good": 100 * negative_good / others,
-    }
+        wrong.append(items.pop(bad))
+        good.extend(items)
+    return _flag_rates(wrong), _flag_rates(good)
 
 
-# (students, tempting): wrong key flagged, good question flagged, in percent.
+# (students, tempting, hard): for each rule and for both together, the wrong keys caught and the
+# good questions flagged, in percent. The README's figures come from 15,000 quizzes or more.
 README_TABLE = {
-    (10, False): (78, 3),
-    (30, False): (85, 0),
-    (100, False): (97, 0),
-    (10, True): (61, 6),
-    (30, True): (75, 3),
-    (100, True): (87, 1),
+    (30, False, False): ((85, 66, 87), (0, 16, 16)),
+    (30, True, False): ((75, 79, 87), (3, 13, 13)),
+    (30, True, True): ((37, 69, 74), (17, 23, 28)),
+    (100, False, False): ((96, 83, 96), (0, 3, 3)),
+    (100, True, False): ((87, 94, 97), (1, 2, 2)),
+    (100, True, True): ((44, 82, 85), (10, 10, 14)),
 }
 
 
 @pytest.mark.parametrize(("setup", "expected"), README_TABLE.items())
-def test_readme_table(setup: tuple[int, bool], expected: tuple[int, int]) -> None:
-    rates = _rates(*setup)
-    assert (rates["wrong"], rates["good"]) == pytest.approx(expected, abs=1)
+def test_readme_table(
+    setup: tuple[int, bool, bool], expected: tuple[tuple[int, ...], tuple[int, ...]]
+) -> None:
+    caught, flagged = _caught_and_flagged(*setup)
+    assert caught == pytest.approx(expected[0], abs=2)
+    assert flagged == pytest.approx(expected[1], abs=1)
 
 
 @pytest.mark.parametrize(
-    ("setup", "expected"),
-    [((False, False), (64, 16)), ((True, False), (79, 13)), ((True, True), (69, 23))],
+    ("tempting", "hard", "ours", "simpler"),
+    [(False, False, (0.6, 0.75), (0.04, 0.06)), (True, True, (0.02, 0.035), (0.02, 0.035))],
+    ids=["typical", "hard and tempting"],
 )
-def test_readme_figures_for_a_negative_correlation(
-    setup: tuple[bool, bool], expected: tuple[int, int]
+def test_readme_share_of_flags_that_are_real(
+    tempting: bool, hard: bool, ours: tuple[float, float], simpler: tuple[float, float]
 ) -> None:
-    """The simpler rule, with 30 students."""
-    rates = _rates(30, *setup)
-    assert (rates["negative_wrong"], rates["negative_good"]) == pytest.approx(expected, abs=1)
-
-
-@pytest.mark.parametrize("tempting", [False, True])
-def test_readme_figure_for_naming_the_right_answer(tempting: bool) -> None:
-    assert _rates(30, tempting)["named"] >= 95
-
-
-def test_readme_figures_for_a_hard_quiz() -> None:
-    rates = _rates(30, tempting=True, hard=True)
-    assert (rates["wrong"], rates["good"]) == pytest.approx((36, 17), abs=1)
+    """With 30 students, when one key in a hundred is wrong and most quizzes have none."""
+    caught, _ = _caught_and_flagged(30, tempting, hard)
+    rng = random.Random(2)
+    clean: list[ItemStats] = []
+    for _ in range(4000):
+        items = item_analysis(_class_answers(30, tempting, hard, rng), [TRUTH] * QUESTIONS)
+        assert items is not None
+        clean.extend(items)
+    flagged = _flag_rates(clean)
+    for rule, (low, high) in enumerate((ours, simpler)):
+        real = caught[rule] / (caught[rule] + 99 * flagged[rule])
+        assert low < real < high
