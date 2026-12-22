@@ -20,8 +20,13 @@ python:
     cd python && uv sync --quiet
     cd python && uv run ruff format --check .
     cd python && uv run ruff check .
-    cd python && uv run mypy --strict src examples
+    cd python && uv run mypy --strict src examples studies
     cd python && uv run pytest -q
+
+# Rebuilds the answer-key study's table from its saved replies. Free: nothing is sent to a model.
+study:
+    cd python && uv sync --quiet
+    cd python && uv run python studies/answer_keys/study.py report
 
 # Prints the example evaluation report (python/examples/report.md is its checked-in output).
 demo:
