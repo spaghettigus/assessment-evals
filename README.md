@@ -24,7 +24,7 @@ Where to start:
 2. [Doing the math against asking a second model](python/studies/answer_keys/README.md), with 500 questions written by
    a real one.
 3. [A sample evaluation report](python/examples/report.md), written by the harness here.
-4. [The specs](spec/README.md) and their [test vectors](spec/test-vectors), which every language must pass.
+4. [The specs](spec/README.md) and their [shared test cases](spec/test-vectors), which every language must pass.
 
 <!-- diagram: checks -->
 <picture>
@@ -34,7 +34,7 @@ Where to start:
 <!-- end diagram -->
 
 Each check is specified once in [`spec/`](spec/README.md) and written in more than one language, and every version has
-to pass the same test vectors.
+to pass the same test cases.
 
 See also [llm-job-runtime](https://github.com/spaghettigus/llm-job-runtime), which covers running the model calls.
 

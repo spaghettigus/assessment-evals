@@ -9,7 +9,7 @@ text = "A teacher asks for a draft."
 [[step]]
 name = "Check limits"
 color = "violet"
-text = "Too many at once? It’s refused before any money is spent."
+text = "If too many are running, it’s refused before any money is spent."
 
 [[step]]
 name = "Hold credit"
@@ -34,7 +34,7 @@ text = "A question with a wrong answer key is dropped."
 [[step]]
 name = "Settle up"
 color = "rose"
-text = "The hold becomes a charge. A failed call isn’t charged."
+text = "The real cost is charged, and the rest of the hold goes back."
 
 [[step]]
 name = "Approve"
