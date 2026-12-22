@@ -8,8 +8,7 @@ The product's own documentation is at [rpglms.com/docs](https://rpglms.com/docs)
 
 RPGLMS is an educational platform in which a teacher describes a course and a language model drafts its
 lessons, readings and quizzes. The teacher edits the drafts and commits them, and students then work through the
-course. I am its only engineer. Most of its code was written with AI coding agents working under rules, command
-guards and review steps that I designed, and that harness is part of what I engineered.
+course. I am its only engineer.
 
 | | |
 |---|---|

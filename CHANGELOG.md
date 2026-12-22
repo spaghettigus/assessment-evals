@@ -6,7 +6,7 @@ Each release has a short note in [`docs/notes/`](docs/notes/) on what was learne
 
 - American spelling throughout. In `ed_eval.harness`, `normalise`, `finalise` and `Finalised` are now `normalize`,
   `finalize` and `Finalized`.
-- The README opens with what the checks catch, and says how AI agents were used.
+- The README opens with what the checks catch.
 - [A study with real models](python/studies/answer_keys/README.md): 500 questions written by Claude Haiku 5.5, then
   checked by `math_verify` and by two models. It was a tie.
 
