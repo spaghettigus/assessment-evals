@@ -27,6 +27,8 @@ evaluation harness that uses them. Each check is specified once in [`spec/`](spe
 more than one language, and every implementation must pass the same test vectors. The production system is [RPGLMS](https://rpglms.com), and it is described,
 without its code, in [`docs/architecture-and-evals.md`](docs/architecture-and-evals.md).
 
+See also [llm-job-runtime](https://github.com/spaghettigus/llm-job-runtime), which covers running the model calls.
+
 | Module | What it decides | Rust | Python | TypeScript | Dart |
 |---|---|:-:|:-:|:-:|:-:|
 | [`math_verify`](spec/math_verify.md) | Whether the option marked correct in a computed question is correct, and whether any other option also is | ✓ | ✓ | ✓ | |
