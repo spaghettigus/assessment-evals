@@ -1,8 +1,8 @@
 # Changelog
 
-Each release has a short note in [`docs/notes/`](docs/notes/) on what was learned while building it.
+0.1.0 and 0.2.0 each have a note in [`docs/notes/`](docs/notes/) on what I learned while building them.
 
-## Unreleased
+## 0.3.0 (2026-12-22)
 
 - American spelling throughout. In `ed_eval.harness`, `normalise`, `finalise` and `Finalised` are now `normalize`,
   `finalize` and `Finalized`.
@@ -11,6 +11,7 @@ Each release has a short note in [`docs/notes/`](docs/notes/) on what was learne
   checked by `math_verify` and by two models. It was a tie.
 - `item_analysis`, in Python: difficulty, discrimination and Cronbach's alpha from a class's answers, and a flag for a
   question whose answer key looks wrong. Spec: [`spec/item_analysis.md`](spec/item_analysis.md).
+- Corrected: the case study said a job has one retry budget. Each run of a job gets its own.
 
 ## 0.2.1 (2026-12-21)
 

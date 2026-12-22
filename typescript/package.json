@@ -1,6 +1,6 @@
 {
   "name": "assessment-evals",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "description": "Exact answer-key checks, quotation grounding and small-sample statistics for AI-generated learning content.",
   "license": "MIT",

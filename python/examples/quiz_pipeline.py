@@ -53,8 +53,8 @@ from ed_eval.math_verify import ClaimStatus, Relation, verify_claim
 
 PASSAGE = (
     "Water moves between the ocean, the air and the land in a cycle that never stops. "
-    "Heat from the sun turns liquid water at the surface of the ocean into vapour, which rises "
-    "because warm air is lighter than cool air. High in the sky the vapour cools and condenses "
+    "Heat from the sun turns liquid water at the surface of the ocean into vapor, which rises "
+    "because warm air is lighter than cool air. High in the sky the vapor cools and condenses "
     "into tiny droplets, and the droplets gather into clouds. When the droplets grow heavy enough "
     "they fall as rain or snow. Some of this water soaks into the soil and feeds plants, some "
     "collects in rivers, and some returns to the ocean, where the cycle begins again. Because the "
@@ -64,8 +64,8 @@ PASSAGE = (
 
 # Each topic names a sentence of the passage and one word the scripted model can get wrong in it.
 TOPICS = (
-    ("why vapour rises", "warm air is lighter than cool air", "lighter", "heavier"),
-    ("how clouds form", "the vapour cools and condenses into tiny droplets", "cools", "warms"),
+    ("why vapor rises", "warm air is lighter than cool air", "lighter", "heavier"),
+    ("how clouds form", "the vapor cools and condenses into tiny droplets", "cools", "warms"),
     (
         "when rain falls",
         "When the droplets grow heavy enough they fall as rain or snow",

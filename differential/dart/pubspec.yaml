@@ -1,6 +1,6 @@
 name: ed_eval_differential
 description: Reads a differential case file and writes the results of the Dart implementation.
-version: 0.2.1
+version: 0.3.0
 publish_to: none
 
 environment:
