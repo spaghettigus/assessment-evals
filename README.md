@@ -2,9 +2,10 @@
 
 [![ci](https://github.com/spaghettigus/assessment-evals/actions/workflows/ci.yml/badge.svg)](https://github.com/spaghettigus/assessment-evals/actions/workflows/ci.yml)
 
-A language model that writes quiz questions will sometimes mark the wrong answer correct. Asking a second model only
-gets a second opinion, so this repo does the math instead. It can't read square roots. It skips those and leaves them
-to a person.
+This repo checks the answer key on a quiz question by doing the math, because asking a second model only gets a second
+opinion. Then I [tested that](python/studies/answer_keys/README.md). Two models caught all 100 of the wrong answers I
+planted, and so did the math. It's a tie, but the math is free. It can't read square roots, so it skips those and
+leaves them to a person.
 
 It also checks that a quotation is really in its source, and says whether a prompt change helped. The first rule I used
 for that, given 3 new runs against 20 old ones at a 90% pass rate, reported an improvement 64% of the time when nothing
@@ -18,8 +19,10 @@ Dillon Augustus Simmons, Ed.D.
 Where to start:
 
 1. [How the production system works and is tested](docs/architecture-and-evals.md), with no code.
-2. [A sample evaluation report](python/examples/report.md), written by the harness here.
-3. [The specs](spec/README.md) and their [test vectors](spec/test-vectors), which every language must pass.
+2. [Doing the math against asking a second model](python/studies/answer_keys/README.md), with 500 questions written by
+   a real one.
+3. [A sample evaluation report](python/examples/report.md), written by the harness here.
+4. [The specs](spec/README.md) and their [test vectors](spec/test-vectors), which every language must pass.
 
 ```mermaid
 flowchart LR
@@ -66,9 +69,9 @@ decision being made. The question asks for 3/4 + 1/8, and the model has written 
 
 ## The Problem
 
-A model that writes quiz questions and reading material for students makes three mistakes that a second model is
-poorly placed to catch. It marks the wrong option correct in a computed question, or writes a second option that is
-also correct. It attributes a quotation to a source passage that does not contain it. And when a prompt is changed,
+A model that writes quiz questions and reading material for students can get three things wrong that code can settle
+exactly. It can mark the wrong option correct in a computed question, or write a second option that is also correct. It
+can attribute a quotation to a source passage that does not contain it. And when a prompt is changed,
 the three to ten evaluation runs a team can afford before and after are too few to separate an improvement from
 noise unless the comparison is made carefully.
 
@@ -104,7 +107,9 @@ which is why it says "too few runs" in that case instead of "no difference".
 The other two modules are design decisions and answer no single incident. A quotation that has passed through a model returns with its words
 intact and its typography changed: straight quotes for curly ones, a hyphen for an em dash, one space where the
 source breaks a line. An exact comparison rejects those, and a fuzzy one accepts quotations the source never
-contained. For answer keys, a second model can only add another opinion, so the key is checked by computation.
+contained. For answer keys, a second model can only add another opinion, so the key is checked by computation. In
+[the study](python/studies/answer_keys/README.md) that opinion was right every time, so on questions like those the
+check earns its place by being free and exact, and not by catching more.
 
 ## Design & Tradeoffs
 
