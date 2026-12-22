@@ -52,8 +52,9 @@ model and judge is a scripted function, so the figures show the harness and say 
 
 [`item_analysis`](spec/item_analysis.md) is Python only too. Everything else here runs before a student sees a question.
 This runs after, on the class's answers: how hard each question was, whether the students who did well on the rest got
-it right, whether the key looks wrong, and how consistent the whole quiz is (Cronbach, 1951). It comes from my own
-field, education research, and the tests check it against published figures for a real exam (Rizopoulos, 2006).
+it right, whether the key looks wrong, and how consistent the whole quiz is (Cronbach's alpha; Cronbach, 1951). It comes
+from my own field, education research. Two survey studies I co-authored report alpha for their parent and youth scales
+(Merrill et al., 2025, 2026). The tests check the code against published figures for a real exam (Rizopoulos, 2006).
 
 The two gaps in the table are deliberate. Dart is the language of the production system, and it carries the two modules
 closest to that code. A fourth copy of the expression parser in Dart, or of four short formulas in Rust, would add
@@ -217,6 +218,14 @@ the module does not detect that.
 ## References
 
 Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. *Psychometrika, 16*(3), 297–334.
+
+Merrill, R. M., Simmons, D., & Brown, J. L. (2025). Comparison of a pretest versus a retrospective pretest with parents
+and children involved in the Strengthening Families Program. *Health Behavior Research, 8*(3).
+https://doi.org/10.4148/2572-1836.1308
+
+Merrill, R. M., Simmons, D., Brown, J. L., & Kumpfer, K. L. (2026). Randomized controlled trial of an online gamified
+version of the Strengthening Families Program to reduce youth substance abuse. *International Journal of Adolescence and
+Youth, 31*(1), Article 2683715. https://doi.org/10.1080/02673843.2026.2683715
 
 Newcombe, R. G. (1998). Interval estimation for the difference between independent proportions: Comparison of
 eleven methods. *Statistics in Medicine, 17*(8), 873–890.
