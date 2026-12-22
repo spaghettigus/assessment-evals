@@ -8,29 +8,24 @@ The product's own documentation is at [rpglms.com/docs](https://rpglms.com/docs)
 
 RPGLMS is an educational platform in which a teacher describes a course and a language model drafts its lessons,
 readings and quizzes. The teacher edits the drafts and commits them, and students then work through the course.
-I am its only engineer. It goes back over five years, and this codebase dates from September 2024, when I
-started over in a new repository.
+The system is a Flutter client, a Dart server and a package they share, on PostgreSQL. I am its only engineer. It goes
+back over five years, and this codebase dates from September 2024, when I started over in a new repository.
 
-On 2026-12-21, not counting generated code, it had 3,520 test files, 256 migrations on PostgreSQL, and 87 source-level
+On 2026-12-21, not counting generated code, it had 3,520 test files, 256 database migrations, and 87 source-level
 checks that CI enforces, each with a self-test.
 
 ## One request, end to end
 
 ```mermaid
 flowchart TD
-    A[Teacher asks for a draft] --> B[Admission]
-    B -->|cap reached| B1[Refused before any spend]
+    A[Teacher asks for a draft] --> B["Admission<br/>refused at the cap, before any spend"]
     B --> C[Hold credit]
     C --> D[Durable job]
-    D --> E[Streamed model call]
-    E -->|throttled or stalled| F[Retry within a budget]
-    F --> E
-    E --> G[Deterministic checks]
-    G -->|answer key decisively wrong| H[Question dropped]
+    D --> E["Streamed model call<br/>retried within a budget"]
+    E --> G["Deterministic checks<br/>a question with a wrong key is dropped"]
+    E --> K["Settle the cost,<br/>or release the hold"]
     G --> I[Draft shown to the teacher]
     I -->|teacher commits| J[Transactional write]
-    E --> K[Settle actual cost]
-    F -->|budget spent| L[Release the hold]
 ```
 
 ### Admission
