@@ -38,10 +38,10 @@ to pass the same test cases.
 
 Part of a set from building [RPGLMS](https://rpglms.com):
 
-- [quiz-checkup](https://github.com/spaghettigus/quiz-checkup) — try the checks in your browser
-- **assessment-evals** — how the checks work, and how often they're wrong
-- [llm-job-runtime](https://github.com/spaghettigus/llm-job-runtime) — running long AI jobs without losing work or money
-- [rpglms-mcp](https://github.com/spaghettigus/rpglms-mcp) — letting AI assistants draft courses, with a validation loop
+- [quiz-checkup](https://github.com/spaghettigus/quiz-checkup): try the checks in your browser
+- **assessment-evals**: how the checks work, and how often they're wrong
+- [llm-job-runtime](https://github.com/spaghettigus/llm-job-runtime): running long AI jobs without losing work or money
+- [rpglms-mcp](https://github.com/spaghettigus/rpglms-mcp): letting AI assistants draft courses, with a validation loop
 
 | Module | What it decides | Written in |
 |---|---|---|
